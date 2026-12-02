@@ -19,7 +19,7 @@ export const KITCHENS = [
     // outer edge of the granite bar, y = 0 at the back wall. At the back left (x 0–84, y 0–66) is the corner where the
     // bathroom tub sits; the wall runs down its east side and then west along its south side, on past the bar (owner, Dec 2). The peninsula starts under it. 121 cm walkway; side run 60 deep; coffee station in a niche against the far wall with
     // a 74 cm opening to the hallway beside it (no door).
-    id: 'waterfall', name: 'Granite waterfall kitchen',
+    id: 'waterfall', name: 'Kitchen in Rama Alef, Beit Shemesh',
     photo: { src: 'img/kitchen-waterfall-finished.jpg', w: 1632, h: 1326, fit: 'contain', alt: 'The finished kitchen: a raised granite bar that wraps down at the end of the peninsula, a sink and a two-burner cooktop in the white counter, a steel hood, oak wall cabinets with an open shelf, two black pendants with wood tops, a second sink and a steel dishwasher.' },
     room: { w: 291, d: 500, h: 260 }, walls: [{ side: 'n', from: 72 }, { rect: [-50, 54, 134, 12] }, { rect: [72, -12, 12, 78] }, { side: 'e', to: 426 }, { side: 's', from: -12, to: 108 }, { side: 's', from: 183, to: 303 }],
     colors: { front: '#f5f5f3', counter: '#f3f3f1', counterTex: 'plain', vein: '#cfcfcf', handle: '#a3a5a6', upperHandles: 'none', floor: '#bdbab4', floorTex: 'marble', wood: '#d9bc9c', waterfall: '#7b7c6c', waterfallVein: '#3a3d35', waterfallVein2: '#c98f4f', backsplash: '#f2f2f0' },
@@ -86,7 +86,7 @@ export const KITCHENS = [
     render: { src: 'img/kitchen-waterfall-render.jpg', w: 1121, h: 944, alt: 'A photorealistic rendering of the kitchen: the granite bar wrapping down at the end of the peninsula, the domino and sink in the white counter, the steel hood, oak wall cabinets with an open shelf, the dishwasher, the oven and two black pendants with wood tops.' },
     dots: [['#6f6e5e', 'Granite'], ['#f5f5f3', 'White'], ['#d9bc9c', 'Oak'], ['#b8babb', 'Steel'], ['#b2afa9', 'Gray tile']],
     text: D5({
-      s0: 'A typical standard kitchen for this room: one L of cabinets, two sinks side by side, the cooktop on the side wall and a space left for the fridge.',
+      s0: 'The original kitchen: one L of cabinets, two sinks side by side, the cooktop on the side wall and a space left for the fridge.',
       s1: 'We added a peninsula between the kitchen and the living room: a 50 cm sink and a two-burner domino on the kitchen side, and a raised granite bar on the living-room side that wraps down to the floor at the end. A steel hood over the back-wall cooktop; on the side wall the sink, the dishwasher, a tall oven unit and the fridge between panels, with oak wall cabinets up to the ceiling and an open shelf. Across the room, a coffee station with oak lift-up doors, and a coat closet and a pantry built in behind it.',
       s3: 'The materials, seen together before anything is ordered: the granite for the bar, a white counter and cabinet front, long steel handles, light oak for the wall cabinets, a steel tap, the gray floor tile and the black pendant with a wood top.',
       sR: 'A photorealistic rendering, made from the 3D model with the chosen materials, so you can see the kitchen as it will look before anything is built.',
@@ -94,7 +94,7 @@ export const KITCHENS = [
     }),
   },
   {
-    id: 'peninsula', name: 'Stone peninsula kitchen',
+    id: 'peninsula', name: 'Kitchen in Bucharim, Jerusalem',
     photo: { src: 'img/kitchen-peninsula.jpg', w: 1061, h: 752, pos: '50% 55%', alt: 'The finished kitchen: cream cabinets, a gray stone peninsula with a sink and two chairs, a cooktop under the window, two wall ovens and a steel fridge.' },
     room: { w: 350, d: 350, h: 260 }, walls: ['w', 'n', 'e'],
     windows: [{ wall: 'n', from: 118, to: 176, sill: 92, head: 225, split: true }, { wall: 'n', from: 262, to: 338, sill: 100, head: 160, split: true }],
@@ -137,14 +137,14 @@ export const KITCHENS = [
     ],
     dots: [['#80848a', 'Gray stone'], ['#eee7d8', 'Cream'], ['#a8aaab', 'Steel'], ['#d3c3ad', 'Beige floor']],
     text: D5({
-      s0: 'A typical standard kitchen for a room this size: an L along two walls, two sinks side by side, the cooktop between the windows and a gap for a freestanding fridge.',
+      s0: 'The original kitchen: an L along two walls, two sinks side by side, the cooktop between the windows and a gap for a freestanding fridge.',
       s1: 'We built the fridge and two wall ovens into one wall, put the dishwasher beside the main sink, and turned the third wall into a deep stone peninsula with a second sink and room for two chairs.',
       s3: 'The materials, cut from the finished kitchen: the gray stone counters, cream raised-panel fronts, the steel ovens, the backsplash tile and the tap.',
       s4: 'The finished kitchen, with lights under the wall cabinets.',
     }),
   },
   {
-    id: 'two-sinks', name: 'Two-sink kitchen',
+    id: 'two-sinks', name: 'Kitchen in Ramat Shlomo, Jerusalem',
     photo: { src: 'img/kitchen-two-sinks.jpg', w: 1401, h: 752, alt: 'The finished kitchen: two round sinks on a black granite counter, cream cabinets, and a row of pale gray glass wall cabinets.' },
     room: { w: 350, d: 350, h: 260 }, walls: ['w', 'n', 'e'],
     colors: { front: '#EFEBE1', counter: '#1f2023', counterTex: 'speckle', vein: '#5a5650', vein2: '#8d8a85', counterRough: .2, upperGlass: '#b4b9be', upper2: '#efebe1', floor: '#d9d4cc', floorTex: 'tile', handle: '#a3a5a6', backsplash: 'band' },
@@ -180,14 +180,14 @@ export const KITCHENS = [
     ],
     dots: [['#b6bbc0', 'Gray glass'], ['#1f2023', 'Black granite'], ['#efebe1', 'Cream'], ['#c9cbcd', 'Chrome']],
     text: D5({
-      s0: 'A typical standard kitchen for a room this size: an L with two sinks side by side on the back wall, the cooktop on the side and one row of wall cabinets.',
+      s0: 'The original kitchen: an L with two sinks side by side on the back wall, the cooktop on the side and one row of wall cabinets.',
       s1: 'We turned the L into a U, with two sinks along the back wall, each with its own counter, and the cooktop and oven on the side run. The wall cabinets have two rows: lift-up glass doors within reach, and storage above.',
       s3: 'The materials, cut from the finished kitchen: pale gray glass fronts, black granite, chrome taps, white tile with a textured band, and cream lower cabinets.',
       s4: 'The finished kitchen, with the two sinks on one run.',
     }),
   },
   {
-    id: 'galley', name: 'One-run kitchen',
+    id: 'galley', name: 'Kitchen in Kiryat Sefer, Modiin Illit',
     photo: { src: 'img/kitchen-galley.jpg', w: 960, h: 768, pos: '50% 62%', alt: 'The finished kitchen: white shaker cabinets, a mosaic backsplash, a sink on a pale stone counter and a built-in oven in a tall unit.' },
     room: { w: 350, d: 340, h: 260 }, walls: ['w', 'n', 'e'],
     colors: { front: '#F3F1EC', counter: '#E4DDD1', counterTex: 'plain', vein: '#b8ae9f', handle: '#a6a8a9', upperHandles: 'vertical', fridge: 'white', floor: '#e3c9a6', floorTex: 'tile', stool: '#e9e3d6', wood: '#c9a57c', backsplash: 'mosaic' },
@@ -223,14 +223,14 @@ export const KITCHENS = [
     ],
     dots: [['#f3f1ec', 'White shaker'], ['#5f6166', 'Mosaic'], ['#e4ddd1', 'Pale stone'], ['#a9aaab', 'Steel']],
     text: D5({
-      s0: 'A typical standard kitchen for a room this size: a short run with two sinks side by side, a freestanding range and the fridge beside it.',
+      s0: 'The original kitchen: a short run with two sinks side by side, a freestanding range and the fridge beside it.',
       s1: 'We ran the cabinets the full length of the wall, with the cooktop and the sink on one counter and the oven built into a tall unit beside the fridge. The rest of the room is left for a table.',
       s3: 'The materials, cut from the finished kitchen: white shaker fronts, the mosaic backsplash, a pale stone counter, the built-in oven and long steel handles.',
       s4: 'The finished kitchen.',
     }),
   },
   {
-    id: 'stone-pillar', name: 'Stone pillar kitchen',
+    id: 'stone-pillar', name: 'Kitchen in Kiryat Sefer, Modiin Illit',
     photo: { src: 'img/kitchen-stone-pillar.jpg', w: 1376, h: 768, alt: 'The finished kitchen: a dark stone peninsula with a sink, white bar stools, a stone-clad pillar and white cabinets under a blue-framed window.' },
     room: { w: 350, d: 340, h: 260 }, walls: ['n', 'e'],
     windows: [{ wall: 'n', from: 185, to: 288, sill: 105, head: 225, split: true }],
@@ -274,7 +274,7 @@ export const KITCHENS = [
     ],
     dots: [['#4b4d50', 'Dark stone'], ['#c9a66e', 'Travertine'], ['#f4f4f3', 'White'], ['#2f6db3', 'Blue frame']],
     text: D5({
-      s0: 'A typical standard kitchen for a room this size: an L along the window wall and the side wall, with two sinks side by side under the window.',
+      s0: 'The original kitchen: an L along the window wall and the side wall, with two sinks side by side under the window.',
       s1: 'We added a dark stone peninsula with its own sink and two stools at the end facing the dining room, clad the pillar in stone, and put two cooktops on the window wall.',
       s3: 'The materials, cut from the finished kitchen: the stone on the pillar, dark stone counters, the blue window frame, the sink and tap, and gray glass wall cabinets.',
       s4: 'The finished kitchen, seen from the peninsula sink.',

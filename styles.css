@@ -250,12 +250,19 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 /* ===== Our kitchens, step by step (kitchens.html, kx.js; owner, Dec 2) ===== */
 .kx-page .section-head{margin-bottom:28px}
 .kx-page .back{justify-self:start;display:inline-flex;align-items:center;min-height:44px;font-size:15px}
-.kx-pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
-.kx-pick button{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 14px 6px 6px;background:transparent;border:1px solid var(--rule);border-radius:2px;
-  font:500 14px/1.2 var(--body);color:var(--ink);cursor:pointer;text-align:left}
-.kx-pick button img{width:64px;height:44px;object-fit:cover;border-radius:1px;flex:none}
-.kx-pick button:hover{border-color:var(--olive)}
-.kx-pick button[aria-pressed="true"]{border-color:var(--olive);background:var(--olive-soft);box-shadow:inset 0 0 0 1px var(--olive)}
+/* the kitchen picker: a quiet index, like a contents line (owner, Dec 2: "sophisticated and elegant") */
+.kx-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule);margin-bottom:52px}
+.kx-pick button{position:relative;display:grid;align-content:start;gap:6px;min-height:44px;padding:16px 16px 6px 0;background:none;border:0;border-radius:0;
+  text-align:left;cursor:pointer;color:var(--muted);transition:color .25s ease}
+.kx-pick button::before{content:"";position:absolute;left:0;right:16px;top:-1px;height:2px;background:var(--olive);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.kx-pick-n{font:600 10.5px/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.kx-pick-t{font:400 clamp(20px,2vw,26px)/1.1 var(--display);letter-spacing:-.005em}
+.kx-pick-c{font:400 14px/1.3 var(--body);color:var(--muted);margin-top:-2px}
+.kx-pick button:hover{color:var(--ink)}
+.kx-pick button[aria-pressed="true"]{color:var(--ink)}
+.kx-pick button[aria-pressed="true"] .kx-pick-n{color:var(--olive)}
+.kx-pick button[aria-pressed="true"]::before{transform:scaleX(1)}
+@media (prefers-reduced-motion: reduce){.kx-pick button,.kx-pick button::before{transition:none}}
 .kxx .kx-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .kx-render{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden;opacity:0;border-radius:2px}
 .kx-photo.kx-whole{object-fit:contain}
@@ -272,8 +279,9 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 .kx-dots i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .kx-note{margin-top:22px;font-size:14.5px;color:var(--muted);max-width:70ch}
 @media (max-width:719px){
-  .kx-pick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 4px}
-  .kx-pick button{flex:none}
+  .kx-pick{grid-template-columns:1fr 1fr;border-top:0;column-gap:16px}
+  .kx-pick button{border-top:1px solid var(--rule);padding:12px 0 10px;min-height:56px}
+  .kx-pick button::before{right:0}
   .kx-board-grid{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr}
   .kx-t0{grid-row:1/3;grid-column:1/3}
   .kx-t4{grid-column:2/4}
