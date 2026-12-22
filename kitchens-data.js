@@ -13,6 +13,12 @@ const D5 = (k) => [
   k.s4,
 ];
 
+// the rounded end of the Bucharim bar, clockwise from its square top-right corner
+const BAR = (() => {
+  const p = [[140, 221], [140, 285], [50, 285], [50, 285]], arc = (cx, cy, r, a0, a1) => { for (let i = 0; i <= 6; i++) { const a = a0 + (a1 - a0) * i / 6; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+  arc(64, 235, 14, Math.PI, Math.PI * 1.5); p.push([140, 221]); return p;
+})();
+
 export const KITCHENS = [
   {
     // Measured from the owner's CAD plan of this kitchen (Dec 2; the file is hers, not on the site). x = 0 at the
@@ -94,52 +100,71 @@ export const KITCHENS = [
     }),
   },
   {
+    // Measured from the owner's own drawings for the cabinet maker (plan and three elevations, Dec 2015) and drawn "before"
+    // from the photos of the old kitchen (Nov 2015). x = 0 at the hall-side wall, y = 0 at the meat wall, windows on the east.
+    // Not on the drawings, so estimated: the sizes of the old freestanding pieces. The wall by the doorway was shortened by about 40 cm (owner, Dec 22).
     id: 'peninsula', name: 'Kitchen in Bucharim, Jerusalem',
-    photo: { src: 'img/kitchen-peninsula.jpg', w: 1061, h: 752, pos: '50% 55%', alt: 'The finished kitchen: cream cabinets, a gray stone peninsula with a sink and two chairs, a cooktop under the window, two wall ovens and a steel fridge.' },
-    room: { w: 350, d: 350, h: 260 }, walls: ['w', 'n', 'e'],
-    windows: [{ wall: 'n', from: 118, to: 176, sill: 92, head: 225, split: true }, { wall: 'n', from: 262, to: 338, sill: 100, head: 160, split: true }],
-    colors: { front: '#EEE7D8', counter: '#8e9196', counterTex: 'veined', vein: '#3d3f44', vein2: '#c9cbcf', handle: '#9a9c9d', floor: '#d3c3ad', floorTex: 'tile', stool: '#7d8186', backsplash: 'subway' },
-    splash: [{ wall: 'n', from: 60, to: 262, top: 150 }, { wall: 'w', from: 0, to: 200, top: 150 }],
+    photo: { src: 'img/kitchen-peninsula.jpg', w: 1061, h: 752, fit: 'contain', alt: 'The finished kitchen: cream raised-panel cabinets, two wall ovens, a gray stone counter that runs round three walls and ends in a bar with two leather chairs, a sink on each side, and a cooktop between two windows.' },
+    room: { w: 359, d: 285, h: 266 },
+    walls: ['n', 'e', 's', { side: 'w', from: -12, to: 141 }],
+    wallsBefore: ['n', 'e', 's', { side: 'w', from: -12, to: 181 }],
+    windows: [{ wall: 'e', from: 88, to: 172, sill: 100, head: 245, split: true, cross: 178, stone: true }, { wall: 'e', from: 192, to: 282, sill: 100, head: 245, split: true, cross: 178, stone: true }],
+    colors: { front: '#f1ebdc', frontStyle: 'raised', groove: '#d2c9b5', counter: '#a09a9a', counterTex: 'quartzite', vein: '#4f4a4d', vein2: '#d2cbc6', counterRough: .18, handle: '#a9a7a2', toe: '#a3a19d', floor: '#c5b5a0', floorTex: 'tile', stool: '#8f979c', stoolLeg: '#b9bcbe', backsplash: 'subway', wall: '#f0ece3', windowFrame: '#ece7da' },
+    splash: [{ wall: 'n', from: 155, to: 359, top: 140 }, { wall: 'e', from: 0, to: 85, top: 140 }, { wall: 'e', from: 85, to: 285, top: 97 }, { wall: 'e', from: 175, to: 189, top: 140 }, { wall: 's', from: 50, to: 359, top: 140 }],
     before: [
-      { t: 'base', x: 0, y: 0, w: 60, d: 230, f: 'e' },
-      { t: 'base', x: 60, y: 0, w: 190, d: 60, f: 's' },
-      { t: 'sink', x: 8, y: 95, w: 44, d: 46 },
-      { t: 'sink', x: 8, y: 146, w: 44, d: 46 },
-      { t: 'cook', x: 180, y: 8, w: 60, d: 44 },
-      { t: 'fridge', x: 0, y: 255, w: 70, d: 75, f: 'e' },
-      { t: 'upper', x: 0, y: 0, w: 35, d: 230 },
-      { t: 'upper', x: 35, y: 0, w: 75, d: 35 },
+      { t: 'base', x: 0, y: 0, w: 359, d: 88, pts: [[0, 0], [359, 0], [359, 88], [322, 88], [290, 60], [68, 60], [0, 60], [0, 0]] },
+      { t: 'sink', x: 142, y: 10, w: 48, d: 40 },
+      { t: 'sink', x: 198, y: 10, w: 54, d: 40 },
+      { t: 'upper', x: 0, y: 0, w: 359, d: 35 },
+      { t: 'fridge', x: 0, y: 66, w: 68, d: 72 },
+      { t: 'freezer', x: 301, y: 92, w: 58, d: 55 },
+      { t: 'range', x: 299, y: 151, w: 60, d: 60 },
+      { t: 'table', x: 72, y: 222, w: 138, d: 63, r: 16, label: 'TABLE' },
+      { t: 'chair', x: 215, y: 232, w: 40, d: 40 },
+      { t: 'chair', x: 118, y: 178, w: 40, d: 40 },
     ],
     after: [
-      { t: 'base', x: 0, y: 0, w: 60, d: 200, f: 'e' },
-      { t: 'sink', x: 8, y: 55, w: 44, d: 50, tap: 'w' },
-      { t: 'dw', x: 0, y: 140, w: 60, d: 60, f: 'e', steel: true },
-      { t: 'ovens', x: 0, y: 200, w: 60, d: 60, f: 'e', count: 2 },
-      { t: 'fridge', x: 0, y: 260, w: 72, d: 90, f: 'e', french: true, h: 180 },
-      { t: 'base', x: 60, y: 0, w: 220, d: 60, f: 's' },
-      { t: 'cook', x: 185, y: 8, w: 60, d: 44, glass: true },
-      { t: 'base', x: 280, y: 0, w: 70, d: 290, f: 'w', over: { w: 2, s: 2 } },
-      { t: 'counter', x: 238, y: 140, w: 42, d: 152 },
-      { t: 'sink', x: 290, y: 70, w: 50, d: 55, tap: 'e' },
-      { t: 'chair', x: 196, y: 165, w: 42, d: 42, back: 'w' },
-      { t: 'chair', x: 196, y: 232, w: 42, d: 42, back: 'w' },
-      { t: 'upper', x: 60, y: 0, w: 52, d: 35, f: 's', z0: 150, z1: 235, light: true },
-      { t: 'upper', x: 0, y: 0, w: 35, d: 140, f: 'e', z0: 150, z1: 235, light: true },
-      { t: 'upper', x: 262, y: 0, w: 88, d: 40, f: 's', z0: 168, z1: 250 },
+      // meat wall: fridge 95, two ovens with a microwave above 60, dishwasher 60, sink cabinet 80, corner
+      { t: 'fridge', x: 2, y: 0, w: 91, d: 70, f: 's', french: true, h: 180, cap: false },
+      { t: 'upper', x: 0, y: 0, w: 95, d: 60, f: 's', z0: 183, z1: 266, n: 2, plan: false },
+      { t: 'ovens', x: 95, y: 0, w: 60, d: 60, f: 's', count: 2, zOvens: 12, split: 182, h: 266, label: '2 OVENS + MW' },
+      { t: 'base', x: 155, y: 0, w: 60, d: 60, f: 's', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 215, y: 0, w: 84, d: 60, f: 's', noTop: true, n: 2, style: 'door' },
+      { t: 'dw', x: 155, y: 0, w: 60, d: 60, f: 's', strip: true },
+      { t: 'base', x: 299, y: 0, w: 60, d: 60, f: 's', noTop: true, noFronts: true },
+      { t: 'sink', x: 226, y: 10, w: 58, d: 42, tap: 'n' },
+      // window wall: a 45 door, two 56 drawer units, the cooktop between the windows
+      { t: 'base', x: 299, y: 60, w: 60, d: 49, f: 'w', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 299, y: 109, w: 60, d: 112, f: 'w', noTop: true, n: 2, style: 'drawers' },
+      { t: 'cook', x: 304, y: 152, w: 50, d: 60, glass: true },
+      // dairy wall: corner, 45 door, sink 60, drawers 50, then the counter runs straight on as a bar, same depth, with a 30 cm deep cabinet under it (owner, Dec 22)
+      { t: 'base', x: 299, y: 221, w: 60, d: 64, f: 'n', noTop: true, noFronts: true },
+      { t: 'base', x: 250, y: 223, w: 49, d: 62, f: 'n', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 190, y: 223, w: 60, d: 62, f: 'n', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 140, y: 223, w: 50, d: 62, f: 'n', noTop: true, n: 1, style: 'drawers' },
+      { t: 'base', x: 66, y: 255, w: 74, d: 30, f: 'n', noTop: true, n: 2, style: 'door', plan: false },
+      { t: 'sink', x: 191, y: 232, w: 58, d: 42, tap: 's' },
+      { t: 'counter', x: 50, y: 221, w: 90, d: 34, only2d: true, stone: true, label: 'BAR', pts: BAR.map(([a, b]) => [a, Math.max(b, 223)]) },
+      { t: 'under', x: 66, y: 255, w: 74, d: 30 },
+      { t: 'slab', plan: false, pts: [[155, 0], [359, 0], [359, 285], ...BAR.slice(3), [297, 221], [297, 62], [155, 62]] },
+      { t: 'chair', x: 52, y: 181, w: 42, d: 42, back: 'n', h: 64 },
+      { t: 'chair', x: 98, y: 181, w: 42, d: 42, back: 'n', h: 64 },
+      { t: 'chair', x: 11, y: 233, w: 42, d: 42, back: 'w', h: 64 },
+      // wall cabinets: 140–216 cm with lift-up doors above to the ceiling on the meat side
+      { t: 'upper', x: 155, y: 0, w: 174, d: 35, f: 's', z0: 140, z1: 216, light: true, n: 4 },
+      { t: 'upper', x: 155, y: 0, w: 174, d: 35, f: 's', z0: 216, z1: 266, n: 2, plan: false },
+      { t: 'upper', x: 326, y: 0, w: 33, d: 86, f: 'w', z0: 140, z1: 216, light: true, n: 1 },
+      { t: 'upper', x: 326, y: 0, w: 33, d: 86, f: 'w', z0: 216, z1: 266, n: 1, plan: false },
+      { t: 'upper', x: 120, y: 250, w: 200, d: 35, f: 'n', z0: 140, z1: 216, light: true, n: 4 },
+      { t: 'upper', x: 90, y: 250, w: 30, d: 35, f: 'n', z0: 140, z1: 216, mat: 'glass', n: 1, plan: false },
     ],
-    eye: { pos: [175, 460, 155], look: [175, 100, 100], fov: 52 },
-    board: [
-      { label: 'Gray stone', x: 560, y: 420, w: 380, h: 280 },
-      { label: 'Cream fronts', x: 95, y: 390, w: 230, h: 220 },
-      { label: 'Wall ovens', x: 0, y: 200, w: 100, h: 420 },
-      { label: 'Backsplash', x: 300, y: 195, w: 170, h: 110 },
-      { label: 'Sink and tap', x: 690, y: 300, w: 270, h: 140 },
-    ],
-    dots: [['#80848a', 'Gray stone'], ['#eee7d8', 'Cream'], ['#a8aaab', 'Steel'], ['#d3c3ad', 'Beige floor']],
+    eye: { pos: [-42, 226, 166], look: [235, 112, 92], fov: 66 },
+    boardImage: { src: 'img/kitchen-peninsula-board.jpg', w: 1200, h: 900, alt: 'The materials laid out together: a slab of gray stone with dark veins, a cream raised-panel door, marble backsplash tile, beige stone-look floor tile, stitched gray leather, a steel handle and a steel tap.' },
+    dots: [['#7f848a', 'Gray stone'], ['#f1ebdc', 'Cream'], ['#e4e3e1', 'Marble tile'], ['#b9a998', 'Stone-look floor'], ['#7d7a75', 'Gray leather']],
     text: D5({
-      s0: 'The original kitchen: an L along two walls, two sinks side by side, the cooktop between the windows and a gap for a freestanding fridge.',
-      s1: 'We built the fridge and two wall ovens into one wall, put the dishwasher beside the main sink, and turned the third wall into a deep stone peninsula with a second sink and room for two chairs.',
-      s3: 'The materials, cut from the finished kitchen: the gray stone counters, cream raised-panel fronts, the steel ovens, the backsplash tile and the tap.',
+      s0: 'The original kitchen, drawn from photographs: one wall of white cabinets with two sinks, a fridge by the doorway, a freezer and a stove standing loose under the windows, and a table against the tiled wall.',
+      s1: 'We shortened the wall by the doorway by about 40 cm to open up the entrance, and ran the counter round three walls, with a sink on each side: meat along the fridge and ovens, dairy on the wall across, and the cooktop between the windows. The table became a stone bar with seats.',
+      s3: 'The materials: veined gray stone, cream raised-panel doors, marble tile behind the counters, stone-look floor tile, gray leather for the chairs, and steel.',
       s4: 'The finished kitchen, with lights under the wall cabinets.',
     }),
   },
