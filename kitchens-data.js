@@ -19,6 +19,12 @@ const BAR = (() => {
   arc(64, 235, 14, Math.PI, Math.PI * 1.5); p.push([140, 221]); return p;
 })();
 
+// the outer edge of the Ramat Shlomo bar: straight, 22 cm past the wall, with softly rounded corners (from its end back to the wall)
+const BAR_RS = (() => {
+  const p = [], arc = (cx, cy, r, a0, a1) => { for (let i = 0; i <= 8; i++) { const a = a0 + (a1 - a0) * i / 8; p.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+  arc(-22, 146, 12, Math.PI / 2, Math.PI); arc(-22, 42, 12, Math.PI, Math.PI * 1.5); return p;
+})();
+
 export const KITCHENS = [
   {
     // Measured from the owner's CAD plan of this kitchen (Dec 2; the file is hers, not on the site). x = 0 at the
@@ -177,33 +183,72 @@ export const KITCHENS = [
     }),
   },
   {
+    // Measured from the owner's drawings for the cabinet maker (plan and four elevations, 4 May 2014) and the changes sent on
+    // 11 May 2014 (both sinks on one wall, glass lift-up doors, drawers and a bar where the wall was). "Before" is from the
+    // contractor's plan of the apartment. The drawings are turned round here so the sink wall is at the top (north).
+    // Not in the later drawings, so taken from 4 May: the entrance wall (south), without its sink.
     id: 'two-sinks', name: 'Kitchen in Ramat Shlomo, Jerusalem',
-    photo: { src: 'img/kitchen-two-sinks.jpg', w: 1401, h: 752, alt: 'The finished kitchen: two round sinks on a black granite counter, cream cabinets, and a row of pale gray glass wall cabinets.' },
-    room: { w: 350, d: 350, h: 260 }, walls: ['w', 'n', 'e'],
-    colors: { front: '#EFEBE1', counter: '#1f2023', counterTex: 'speckle', vein: '#5a5650', vein2: '#8d8a85', counterRough: .2, upperGlass: '#b4b9be', upper2: '#efebe1', floor: '#d9d4cc', floorTex: 'tile', handle: '#a3a5a6', backsplash: 'band' },
-    splash: [{ wall: 'n', from: 0, to: 350, top: 150 }, { wall: 'e', from: 60, to: 250, top: 150 }, { wall: 'w', from: 60, to: 140, top: 150 }],
+    photo: { src: 'img/kitchen-two-sinks-finished.jpg', w: 1371, h: 736, fit: 'contain', alt: 'The finished kitchen: two square steel sinks with rounded corners on a black granite counter, cream cabinets with steel handles, and a row of gray glass lift-up doors with cream cabinets above.' },
+    room: { w: 345, d: 332, h: 260 },
+    walls: ['n', 'e', 's', { side: 'w', from: -12, to: 30 }, { rect: [-12, 30, 12, 126], gap: [86, 140] }, { side: 'w', from: 242 }],
+    wallsBefore: ['n', 'e', { rect: [-12, 332, 113, 12] }, { rect: [188, 332, 169, 12] }, { side: 'w', from: -12, to: 156 }, { side: 'w', from: 242 }],
+    windows: [{ wall: 'e', from: 62, to: 187, sill: 118, head: 205, split: true }, { wall: 's', from: 131, to: 188, sill: 86, head: 190, open: true }],
+    colors: { front: '#EFEBE1', counter: '#1f2023', counterTex: 'speckle', vein: '#5a5650', vein2: '#8d8a85', counterRough: .2, upperGlass: '#8f9398', upper2: '#efebe1', floor: '#d9d4cc', floorTex: 'tile', handle: '#a3a5a6', backsplash: 'band', bandZ: [112, 118], stool: '#26241f', stoolLeg: '#26241f' },
+    splash: [{ wall: 'n', from: 0, to: 345, top: 140 }, { wall: 'e', from: 0, to: 332, top: 118 }, { wall: 'e', from: 187, to: 332, bottom: 118, top: 140 }, { wall: 'e', from: 0, to: 62, bottom: 118, top: 140 }],
     before: [
-      { t: 'base', x: 0, y: 0, w: 290, d: 60, f: 's' },
-      { t: 'base', x: 290, y: 0, w: 60, d: 200, f: 'w' },
-      { t: 'sink', x: 115, y: 8, w: 48, d: 44 },
-      { t: 'sink', x: 169, y: 8, w: 48, d: 44 },
-      { t: 'cook', x: 296, y: 90, w: 48, d: 60 },
-      { t: 'fridge', x: 285, y: 220, w: 65, d: 70, f: 'w' },
-      { t: 'upper', x: 0, y: 0, w: 290, d: 35 },
+      { t: 'base', x: 0, y: 0, w: 345, d: 60, f: 's' },
+      { t: 'sink', x: 105, y: 9, w: 50, d: 42 },
+      { t: 'sink', x: 185, y: 9, w: 50, d: 42 },
+      { t: 'range', x: 285, y: 95, w: 60, d: 60 },
+      { t: 'fridge', x: 275, y: 262, w: 70, d: 70 },
     ],
     after: [
-      { t: 'base', x: 0, y: 0, w: 350, d: 60, f: 's' },
-      { t: 'sinkround', x: 80, y: 8, w: 46, d: 46, tap: 'n' },
-      { t: 'sinkround', x: 205, y: 8, w: 46, d: 46, tap: 'n' },
-      { t: 'base', x: 0, y: 60, w: 60, d: 80, f: 'e' },
-      { t: 'base', x: 290, y: 60, w: 60, d: 190, f: 'w' },
-      { t: 'cook', x: 296, y: 100, w: 48, d: 60 },
-      { t: 'oven', x: 290, y: 100, w: 60, d: 60, f: 'w' },
-      { t: 'fridge', x: 285, y: 260, w: 65, d: 80, f: 'w', h: 200 },
-      { t: 'upper', x: 0, y: 0, w: 350, d: 35, f: 's', mat: 'glass', z0: 150, z1: 200 },
-      { t: 'upper', x: 0, y: 0, w: 350, d: 35, f: 's', mat: 'upper2', z0: 200, z1: 240, plan: false },
+      // sink wall, from the bar: corner 55, door 45, drawers 75, sink cabinet 60, pull-out 45, corner
+      { t: 'base', x: 0, y: 0, w: 55, d: 60, f: 's', noTop: true, noFronts: true },
+      { t: 'base', x: 55, y: 0, w: 45, d: 60, f: 's', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 100, y: 0, w: 75, d: 60, f: 's', noTop: true, n: 1 },
+      { t: 'base', x: 175, y: 0, w: 60, d: 60, f: 's', noTop: true, n: 1 },
+      { t: 'base', x: 235, y: 0, w: 45, d: 60, f: 's', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 280, y: 0, w: 65, d: 60, f: 's', noTop: true, noFronts: true },
+      { t: 'sink', x: 58, y: 9, w: 40, d: 42, r: 11, tap: 'n' },
+      { t: 'sink', x: 181, y: 9, w: 48, d: 42, r: 11, tap: 'n' },
+      // bar side: a 94 drawer unit where the wall was, the counter runs out over the half wall as a straight bar with rounded corners (owner, Dec 23)
+      { t: 'base', x: 0, y: 60, w: 55, d: 96, f: 'e', noTop: true, n: 1, style: 'drawers' },
+      { t: 'counter', x: -34, y: 30, w: 34, d: 128, only2d: true, pts: [[0, 158], ...BAR_RS, [0, 30], [0, 158]] },
+      { t: 'stool', x: -60, y: 50, w: 32, d: 32, h: 62 },
+      { t: 'stool', x: -60, y: 104, w: 32, d: 32, h: 62 },
+      // window wall: drawers 37, the range (100 opening), built-in oven 60, corner
+      { t: 'base', x: 285, y: 60, w: 60, d: 42, f: 'w', noTop: true, n: 1, style: 'drawers' },
+      { t: 'range', x: 277, y: 107, w: 66, d: 90, f: 'w', color: '#571a20' },
+      { t: 'base', x: 285, y: 202, w: 60, d: 70, f: 'w', noTop: true, noFronts: true },
+      { t: 'oven', x: 285, y: 207, w: 60, d: 60, f: 'w' },
+      // entrance wall: corner, door 45, cabinet 76, pull-out bin 35, tall unit with the microwave, fridge 90
+      { t: 'base', x: 285, y: 272, w: 60, d: 60, f: 'n', noTop: true, noFronts: true },
+      { t: 'base', x: 240, y: 272, w: 45, d: 60, f: 'n', noTop: true, n: 1, style: 'door' },
+      { t: 'base', x: 164, y: 272, w: 76, d: 60, f: 'n', noTop: true, n: 2, style: 'door' },
+      { t: 'base', x: 130, y: 272, w: 34, d: 60, f: 'n', noTop: true, n: 1, style: 'door' },
+      { t: 'tall', x: 90, y: 272, w: 40, d: 60, f: 'n', h: 260, label: 'MW' },
+      { t: 'fridge', x: 2, y: 262, w: 86, d: 68, f: 'n', h: 185, cap: false },
+      { t: 'upper', x: 0, y: 272, w: 90, d: 60, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
+      { t: 'slab', plan: false, pts: [[0, 0], [345, 0], [345, 104], [283, 104], [283, 62], [57, 62], [57, 158], ...BAR_RS, [0, 30]] },
+      { t: 'slab', plan: false, pts: [[283, 200], [345, 200], [345, 332], [130, 332], [130, 270], [283, 270]] },
+      // wall cabinets, read from the finished photo (owner, Dec 23): the gray glass lift-ups run round the corner and meet
+      // there, with cream doors above to the ceiling; no tall corner doors (those were in the 11 May 2014 drawings only)
+      { t: 'under', x: 0, y: 0, w: 345, d: 30 }, // drawn as one dashed line on the plan
+      { t: 'upper', x: 0, y: 0, w: 31.8, d: 31.8, f: 's', z0: 140, z1: 260, noFronts: true, plan: false },
+      { t: 'upper', x: 32, y: 0, w: 313, d: 30, f: 's', mat: 'glass', z0: 140, z1: 190, n: 3, plan: false },
+      { t: 'upper', x: 32, y: 0, w: 313, d: 30, f: 's', mat: 'upper2', z0: 190, z1: 260, n: 6, plan: false },
+      { t: 'upper', x: 0, y: 32, w: 30, d: 122, f: 'e', mat: 'glass', z0: 140, z1: 190, n: 1 },
+      { t: 'upper', x: 0, y: 32, w: 30, d: 122, f: 'e', mat: 'upper2', z0: 190, z1: 260, n: 3, plan: false },
+      { t: 'upper', x: 315, y: 202, w: 30, d: 70, f: 'w', z0: 140, z1: 190, n: 1, plan: false },
+      { t: 'upper', x: 315, y: 202, w: 30, d: 70, f: 'w', z0: 190, z1: 260, n: 2, plan: false },
+      { t: 'upper', x: 285, y: 272, w: 60, d: 60, f: 'n', z0: 140, z1: 260, n: 1 },
+      { t: 'upper', x: 188, y: 302, w: 97, d: 30, f: 'n', z0: 140, z1: 190, n: 1 },
+      { t: 'upper', x: 188, y: 302, w: 97, d: 30, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
     ],
-    eye: { pos: [175, 430, 150], look: [175, 0, 118], fov: 55 },
+    eye: { pos: [172, 268, 150], look: [176, 0, 112], fov: 68 },
+    render: { src: 'img/kitchen-two-sinks-render.jpg', w: 1152, h: 864, alt: 'A photorealistic rendering of the design: two square steel sinks with rounded corners in a black granite counter, cream cabinets, gray glass lift-up doors that meet at the corner, white tile with one silver band, and a burgundy range on the right, with olive branches in a vase, a wooden board, a bowl of pomegranates and a burgundy jar of wooden spoons on the counter.' },
+    boardImage: { src: 'img/kitchen-two-sinks-board.jpg', w: 1152, h: 864, alt: 'The materials laid out together: a slab of black speckled granite, white glossy tile with a textured silver band, a cream cabinet front, a gray glass door with a slim metal edge, a steel bar handle and a curved steel tap.' },
     board: [
       { label: 'Gray glass', x: 540, y: 85, w: 430, h: 215 },
       { label: 'Black granite', x: 600, y: 480, w: 400, h: 110 },
@@ -211,12 +256,13 @@ export const KITCHENS = [
       { label: 'Tile with a textured band', x: 20, y: 320, w: 480, h: 140 },
       { label: 'Cream fronts', x: 380, y: 560, w: 580, h: 192 },
     ],
-    dots: [['#b6bbc0', 'Gray glass'], ['#1f2023', 'Black granite'], ['#efebe1', 'Cream'], ['#c9cbcd', 'Chrome']],
+    dots: [['#262827', 'Black granite'], ['#ece4d6', 'Cream'], ['#838887', 'Gray glass'], ['#f4f4f3', 'White tile'], ['#a29c94', 'Steel']],
     text: D5({
-      s0: 'The original kitchen: an L with two sinks side by side on the back wall, the cooktop on the side and one row of wall cabinets.',
-      s1: 'We turned the L into a U, with two sinks along the back wall, each with its own counter, and the cooktop and oven on the side run. The wall cabinets have two rows: lift-up glass doors within reach, and storage above.',
-      s3: 'The materials, cut from the finished kitchen: pale gray glass fronts, black granite, chrome taps, white tile with a textured band, and cream lower cabinets.',
-      s4: 'The finished kitchen, with the two sinks on one run.',
+      s0: 'The original kitchen, drawn from the building plan: one counter with two sinks along the back wall, the stove standing alone under the window, the fridge in the corner, and a wide opening to the entrance.',
+      s1: 'We ran the counter round the room. Both sinks stay on the back wall, each with its own counter space. The wall beside them opens above the counter, with drawers on the kitchen side and a bar with two seats on the other. The range stands under the window with a second oven beside it, and part of the opening to the entrance is closed for the fridge and a tall cabinet. The wall cabinets reach the ceiling, with gray glass lift-up doors in the lower row that meet at the corner.',
+      s3: 'The materials: black speckled granite, cream cabinet fronts, gray glass for the lift-up doors, white tile with a textured silver band, and steel handles and taps.',
+      sR: 'A photorealistic rendering, made from the 3D model with the chosen materials. It shows the sink wall by daylight, with the bar on the left and the range on the right.',
+      s4: 'The finished kitchen, with both sinks on one run and the gray glass doors above them.',
     }),
   },
   {

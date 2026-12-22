@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=f0620b71';
+import { KITCHENS } from './kitchens-data.js?v=5b7c1f3a';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -51,7 +51,7 @@ function strokesFor(it) {
     case 'range': s.push({ pts: rectPts(x, y, w, d) }); for (const [a, b] of [[.3, .3], [.7, .3], [.3, .7], [.7, .7]]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13) }); break;
     case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true }); label('DW', 8); break;
     case 'oven': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true }); label('OVEN', 8); break;
-    case 'sink': s.push({ pts: rrectPts(x, y, w, d, 6) }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12) }); break;
+    case 'sink': s.push({ pts: rrectPts(x, y, w, d, it.r || 6) }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12) }); break;
     case 'sinkround': s.push({ pts: circlePts(x + w / 2, y + d / 2, w / 2) }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12) }); break;
     case 'cook': s.push({ pts: rectPts(x, y, w, d) }); for (const [a, b] of burnersOf(it)) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * (it.burners === 2 ? .26 : .14)) }); break;
     case 'waterfall': s.push({ pts: rectPts(x, y, w, d) }, { pts: [[x + 6, y + d * .3], [x + w * .4, y + 6], [x + w - 6, y + d * .55]] }, { pts: [[x + 8, y + d - 8], [x + w * .6, y + d * .5]] }); break;
@@ -78,10 +78,10 @@ function designStrokes(it) {
     case 'tall': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }); if (it.label) label(it.label); break;
     case 'ovens': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }, { pts: rectPts(x + 5, y + 5, w - 10, d - 10), fillC: APPL, thin: true }); label(it.label || 'OVENS'); break;
     case 'fridge': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); label('FRIDGE'); break;
-    case 'range': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); for (const [a, b] of [[.3, .3], [.7, .3], [.3, .7], [.7, .7]]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13), thin: true }); break;
+    case 'range': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); for (const [a, b] of [[.3, .22], [.7, .22], [.3, .78], [.7, .78], ...(it.d > 80 ? [[.5, .5]] : [])]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13), thin: true }); break;
     case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('DW'); break;
     case 'oven': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('OVEN'); break;
-    case 'sink': s.push({ pts: rrectPts(x, y, w, d, 6), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
+    case 'sink': s.push({ pts: rrectPts(x, y, w, d, it.r || 6), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'sinkround': s.push({ pts: circlePts(x + w / 2, y + d / 2, w / 2), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'cook': s.push({ pts: rrectPts(x, y, w, d, 3), fillC: APPL }); for (const [a, b] of burnersOf(it)) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * (it.burners === 2 ? .26 : .14)), thin: true }); break;
     case 'waterfall': s.push({ pts: rectPts(x, y, w, d), fillC: STONE }); label(it.label || 'GRANITE BAR'); break;
@@ -119,6 +119,8 @@ class Plan {
     // wallsBefore: the walls as they were, when the renovation moved or opened one
     for (const wl of (before && this.k.wallsBefore) || this.k.walls) {
       const r = wallRect(wl, W, D);
+      // a wall opened above the counter (gap: [from height, to height]): outline only
+      if (wl.gap) { ctx.save(); ctx.fillStyle = CAB; ctx.fillRect(r.x, r.y, r.w, r.d); ctx.strokeStyle = INK; ctx.lineWidth = px * .9; ctx.strokeRect(r.x, r.y, r.w, r.d); ctx.restore(); continue; }
       // cut window gaps
       const side = wl.side || wl, wins = (this.k.windows || []).filter(n => n.wall === side);
       if (!wins.length) { ctx.fillRect(r.x, r.y, r.w, r.d); continue; }
@@ -487,6 +489,7 @@ class Model {
       return;
     }
     this.box(x, y, z0, x + w, y + d, z1, m.body);
+    if (it.noFronts) return;
     this.fronts(it, z0, z1, mat, it.mat === 'glass' ? 'upperGlass' : 'upper');
     if (it.light) { const l = this.frontRect(it, 2, this.runLen(it) - 2, z0 - 1, z0, this.M('#fff7e0', { emissive: '#fff3d0', emissiveIntensity: 1.2 }), d - 4, d - 2); }
   }
@@ -495,6 +498,11 @@ class Model {
     this.group(.45);
     if (it.t === 'sink' || it.t === 'sinkround') {
       if (it.t === 'sinkround') { const r = w / 2; const rim = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * S, .004, 32), m.steel); rim.position.set((x + r) * S, 90.25 * S, (y + d / 2) * S); this.cur.add(rim); const bowl = new THREE.Mesh(new THREE.CylinderGeometry((r - 2) * S, (r - 4) * S, .006, 32), m.darkSteel); bowl.position.set((x + r) * S, 90.5 * S, (y + d / 2) * S); this.cur.add(bowl); }
+      else if (it.r) {
+        // square sink with rounded corners
+        const plate = (i, r, z, h, mat) => { const sh = new THREE.Shape(rrectPts(x + i, y + i, w - 2 * i, d - 2 * i, r).map(([a, b]) => new THREE.Vector2(a * S, -b * S))); const p = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h * S, bevelEnabled: false }), mat); p.rotation.x = -Math.PI / 2; p.position.y = z * S; p.receiveShadow = true; this.cur.add(p); };
+        plate(0, it.r, 90, .3, m.steel); plate(2, it.r - 2, 90.3, .2, m.darkSteel);
+      }
       else { this.box(x, y, 90, x + w, y + d, 90.3, m.steel); this.box(x + 2, y + 2, 90.3, x + w - 2, y + d - 2, 90.5, m.darkSteel); }
       // tap at the back edge (it.tap: which side is back)
       const back = it.tap || 'n'; const cx = x + w / 2, cy = y + d / 2;
@@ -526,6 +534,7 @@ class Model {
     this.walls = this.group(0);
     for (const wl of k.walls) {
       const side = wl.side || wl, r = wallRect(wl, W, D), wins = (k.windows || []).filter(n => n.wall === side).sort((a, b) => a.from - b.from), horiz = side === 'n' || side === 's';
+      if (wl.gap) { this.box(r.x, r.y, 0, r.x + r.w, r.y + r.d, wl.gap[0], m.wall); this.box(r.x, r.y, wl.gap[1], r.x + r.w, r.y + r.d, H, m.wall); continue; }
       let pos = horiz ? r.x : r.y; const end = horiz ? r.x + r.w : r.y + r.d;
       const seg = (a, b, z0, z1) => horiz ? this.box(a, r.y, z0, b, r.y + r.d, z1, m.wall) : this.box(r.x, a, z0, r.x + r.w, b, z1, m.wall);
       for (const n of wins) {
@@ -537,6 +546,7 @@ class Model {
           pos = n.to; continue;
         }
         seg(pos, n.from, 0, H); seg(n.from, n.to, 0, n.sill); seg(n.from, n.to, n.head, H);
+        if (n.open) { pos = n.to; continue; } // a pass-through: no frame, no glass
         // frame and glass
         const fr = 5, mid = (horiz ? r.d : r.w) / 2;
         if (horiz) {
@@ -565,6 +575,14 @@ class Model {
       this.group(.5);
       const wl = b.wall, r = wallRect(wl, W, D);
       const zb = b.bottom || 90;
+      if (k.colors.bandZ) {
+        // plain tile with one textured band at the same height on every wall
+        const [z0, z1] = k.colors.bandZ, L = b.to - b.from, top = b.top || 150, horiz = wl === 'n' || wl === 's';
+        const strip = (lo, hi, t, mat) => horiz ? this.box(b.from, wl === 'n' ? 0 : D - t, lo, b.to, wl === 'n' ? t : D, hi, mat) : this.box(wl === 'w' ? 0 : W - t, b.from, lo, wl === 'w' ? t : W, b.to, hi, mat);
+        strip(zb, top, .6, this.M('#ffffff', { roughness: .2, map: canvasTex(256, 64, (g, w, h) => { g.fillStyle = '#f2f2f0'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c9c5'; g.fillRect(0, 0, 3, h); }, [L / 60, 1]) }));
+        if (zb < z1 && top >= z1) strip(z0, z1, .9, this.M('#ffffff', { roughness: .35, metalness: .15, map: canvasTex(512, 32, (g, w, h) => { g.fillStyle = '#9b9a97'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = i % 2 ? '#c4c3c0' : '#73726f'; g.fillRect(rnd() * w, rnd() * h, 3, 3); } }, [L / 60, 1]) }));
+        continue;
+      }
       if (wl === 'n') this.box(b.from, 0, 90, b.to, .6, b.top || 150, m.splash);
       if (wl === 's') this.box(b.from, D - .6, 90, b.to, D, b.top || 150, m.splash);
       if (wl === 'w') this.box(0, b.from, 90, .6, b.to, b.top || 150, m.splash);
@@ -576,6 +594,14 @@ class Model {
       else if (it.t === 'ovens') this.tall(it, 'ovens');
       else if (it.t === 'fridge') this.tall(it, 'fridge');
       else if (it.t === 'upper') this.upper(it);
+      else if (it.t === 'range') {
+        // freestanding range: coloured body, two ovens, steel top with five burners
+        this.group(.3); const { x, y, w, d } = it, L = this.runLen(it), rm = this.M(it.color || '#d2d4d5', { roughness: .3 });
+        this.box(x, y, 8, x + w, y + d, 88, rm); this.box(x + 4, y + 4, 0, x + w - 4, y + d - 4, 8, m.black); this.box(x, y, 88, x + w, y + d, 90.5, m.steel);
+        this.frontRect(it, .5, L - .5, 76, 87, rm, 2); for (let i = 0; i < 6; i++) this.frontRect(it, L * (.12 + i * .15) - 1.8, L * (.12 + i * .15) + 1.8, 79.5, 83.5, m.steel, 4);
+        for (const [a, b] of [[12, 42], [45, 74]]) { this.frontRect(it, 1.5, L - 1.5, a, b, rm, 2); this.frontRect(it, L * .16, L * .84, a + 5, b - 9, m.glassDark, 2.4); this.handleBar(it, L * .1, L * .9, b - 5); }
+        for (const [a, b] of [[.25, .2], [.75, .2], [.5, .5], [.25, .8], [.75, .8]]) { const cx = x + w * a, cy = y + d * b, q = 7; const ring = new THREE.Mesh(new THREE.TorusGeometry(5 * S, .006, 6, 20), m.black); ring.rotation.x = Math.PI / 2; ring.position.set(cx * S, 91.6 * S, cy * S); this.cur.add(ring); this.box(cx - q, cy - .6, 91, cx + q, cy + .6, 92.4, m.black); this.box(cx - .6, cy - q, 91, cx + .6, cy + q, 92.4, m.black); }
+      }
       else if (it.t === 'hood' && it.style === 'chimney') {
         // steel chimney hood: a sloped canopy (stacked boxes) and a flue to the ceiling
         this.group(.6); const z0 = it.z0 || 160, cx = it.x + it.w / 2;
