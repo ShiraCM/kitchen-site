@@ -306,9 +306,10 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 .ba-range:focus-visible + .ba-bar i{outline:3px solid var(--olive);outline-offset:3px}
 .ba-text{margin-top:16px;max-width:62ch}
 
-/* on the home page */
-.ba-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end;margin-top:clamp(48px,6vw,80px)}
+/* on the home page, at the top of "Kitchens we've done" */
+.ba-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-bottom:clamp(40px,5vw,72px)}
 .ba-side h3{font-size:clamp(26px,2.6vw,36px);line-height:1.15;margin:0 0 14px}
 .ba-side p{margin:0 0 14px}
 @media (max-width:860px){.ba-home{grid-template-columns:minmax(0,1fr)}}
 .ba-side p:last-child{margin:0}.ba-side .textlink{display:inline-block;padding:11px 0}
+.gallery-lede{margin-bottom:28px}
