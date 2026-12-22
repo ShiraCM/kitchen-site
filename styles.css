@@ -305,3 +305,10 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 .ba-bar i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#211e19;font:20px/44px sans-serif;text-align:center}
 .ba-range:focus-visible + .ba-bar i{outline:3px solid var(--olive);outline-offset:3px}
 .ba-text{margin-top:16px;max-width:62ch}
+
+/* on the home page */
+.ba-home{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end;margin-top:clamp(48px,6vw,80px)}
+.ba-side h3{font-size:clamp(26px,2.6vw,36px);line-height:1.15;margin:0 0 14px}
+.ba-side p{margin:0 0 14px}
+@media (max-width:860px){.ba-home{grid-template-columns:minmax(0,1fr)}}
+.ba-side p:last-child{margin:0}.ba-side .textlink{display:inline-block;padding:11px 0}

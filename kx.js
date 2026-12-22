@@ -756,14 +756,9 @@ class Viewer {
     box.setAttribute('aria-label', 'Before and after');
     range.type = 'range'; range.min = 0; range.max = 100; range.value = 50; range.setAttribute('aria-label', 'How much of the before photo shows');
     bar.setAttribute('aria-hidden', 'true'); bar.append(el('i', '', '\u2194'));
-    const set = v => { range.value = v = Math.max(0, Math.min(100, v)); stage.style.setProperty('--p', v + '%'); range.setAttribute('aria-valuetext', Math.round(v) + '% before'); };
-    const at = e => { const r = stage.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
-    range.addEventListener('input', () => set(+range.value));
-    stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); at(e); });
-    stage.addEventListener('pointermove', e => { if (stage.hasPointerCapture(e.pointerId)) at(e); });
     stage.append(pic(c.after), pic(c.before, 'ba-before'), el('span', 'ba-tag ba-l', 'Before'), el('span', 'ba-tag ba-r', 'After'), range, bar);
     box.append(el('h2', 'ba-h', 'Before and after'), stage, el('p', 'ba-text', c.text));
-    set(50); this.box.after(box); this.cmp = box;
+    window.baSlider?.(stage); this.box.after(box); this.cmp = box; // the sliding is in site.js
   }
   layoutBoard() {
     for (const tile of this.board.querySelectorAll('.kx-tile')) {

@@ -25,6 +25,21 @@
     addEventListener('scroll', mark, { passive: true }); mark();
   }
 
+  // Before and after: drag anywhere on the picture, or use the arrow keys. kx.js uses this too.
+  window.baSlider = function (stage) {
+    var range = stage.querySelector('.ba-range');
+    var set = function (v) {
+      v = Math.max(0, Math.min(100, v)); range.value = v; stage.style.setProperty('--p', v + '%');
+      range.setAttribute('aria-valuetext', Math.round(v) + '% before');
+    };
+    var at = function (e) { var r = stage.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    range.addEventListener('input', function () { set(+range.value); });
+    stage.addEventListener('pointerdown', function (e) { stage.setPointerCapture(e.pointerId); at(e); });
+    stage.addEventListener('pointermove', function (e) { if (stage.hasPointerCapture(e.pointerId)) at(e); });
+    set(50);
+  };
+  document.querySelectorAll('.ba-stage').forEach(window.baSlider);
+
   // Inquiry form
   var form = document.getElementById('kitchen-form');
   if (!form) return;
