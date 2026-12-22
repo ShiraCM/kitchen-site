@@ -291,3 +291,17 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 /* the owner's own materials board in place of the cut-out tiles (waterfall kitchen, Dec 2) */
 .kx-board-one{min-height:0;display:flex;justify-content:center}
 .kx-board-one img{height:100%;width:auto;max-width:100%;object-fit:contain;border-radius:2px;box-shadow:0 1px 3px rgba(42,38,34,.18)}
+
+/* before and after */
+.ba{margin-top:56px;padding-top:32px;border-top:1px solid var(--line)}
+.ba-h{font-size:clamp(28px,3.4vw,40px);margin:0 0 20px}
+.ba-stage{--p:50%;position:relative;max-width:920px;overflow:hidden;border-radius:2px;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.ba-stage img{display:block;width:100%;height:auto;pointer-events:none}
+.ba-stage .ba-before{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba-tag{position:absolute;top:12px;padding:5px 10px;background:rgba(33,30,25,.82);color:#fff;font-size:13px;pointer-events:none}
+.ba-l{left:12px}.ba-r{right:12px}
+.ba-range{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.ba-bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.ba-bar i{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#211e19;font:20px/44px sans-serif;text-align:center}
+.ba-range:focus-visible + .ba-bar i{outline:3px solid var(--olive);outline-offset:3px}
+.ba-text{margin-top:16px;max-width:62ch}

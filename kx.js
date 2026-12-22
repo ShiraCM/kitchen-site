@@ -744,7 +744,26 @@ class Viewer {
     const dots = document.createElement('div'); dots.className = 'kx-dots';
     k.dots.forEach(([c, l]) => { const s = document.createElement('span'); s.innerHTML = `<i style="background:${c}"></i>`; s.append(l); dots.append(s); });
     this.board.append(grid, dots);
+    this.compare(k.compare);
     this.size(); this.jump(0); this.mark(0);
+  }
+  // before and after photos of the same view, one sliding over the other
+  compare(c) {
+    this.cmp?.remove(); this.cmp = null; if (!c) return;
+    const el = (t, cl, txt) => { const e = document.createElement(t); if (cl) e.className = cl; if (txt) e.textContent = txt; return e; };
+    const pic = (o, cl) => { const i = el('img', cl); i.src = o.src; i.alt = o.alt; i.width = c.w; i.height = c.h; i.draggable = false; return i; };
+    const box = el('section', 'ba'), stage = el('div', 'ba-stage'), range = el('input', 'ba-range'), bar = el('span', 'ba-bar');
+    box.setAttribute('aria-label', 'Before and after');
+    range.type = 'range'; range.min = 0; range.max = 100; range.value = 50; range.setAttribute('aria-label', 'How much of the before photo shows');
+    bar.setAttribute('aria-hidden', 'true'); bar.append(el('i', '', '\u2194'));
+    const set = v => { range.value = v = Math.max(0, Math.min(100, v)); stage.style.setProperty('--p', v + '%'); range.setAttribute('aria-valuetext', Math.round(v) + '% before'); };
+    const at = e => { const r = stage.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    range.addEventListener('input', () => set(+range.value));
+    stage.addEventListener('pointerdown', e => { stage.setPointerCapture(e.pointerId); at(e); });
+    stage.addEventListener('pointermove', e => { if (stage.hasPointerCapture(e.pointerId)) at(e); });
+    stage.append(pic(c.after), pic(c.before, 'ba-before'), el('span', 'ba-tag ba-l', 'Before'), el('span', 'ba-tag ba-r', 'After'), range, bar);
+    box.append(el('h2', 'ba-h', 'Before and after'), stage, el('p', 'ba-text', c.text));
+    set(50); this.box.after(box); this.cmp = box;
   }
   layoutBoard() {
     for (const tile of this.board.querySelectorAll('.kx-tile')) {

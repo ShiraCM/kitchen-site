@@ -159,6 +159,12 @@ export const KITCHENS = [
       { t: 'upper', x: 90, y: 250, w: 30, d: 35, f: 'n', z0: 140, z1: 216, mat: 'glass', n: 1, plan: false },
     ],
     eye: { pos: [-42, 226, 166], look: [235, 112, 92], fov: 66 },
+    compare: {
+      before: { src: 'img/bucharim-before.jpg', alt: 'Before: white cabinets with a black counter, and a freezer with a microwave on top and a stove standing loose under the two windows.' },
+      after: { src: 'img/bucharim-after.jpg', alt: 'After: cream raised-panel cabinets and one gray stone counter running under the two windows, with the cooktop between them.' },
+      w: 737, h: 524,
+      text: 'The same two windows, before and after. The freezer and stove stood loose under them. Now the counter runs the whole way round, with the cooktop between the windows.',
+    },
     render: { src: 'img/kitchen-peninsula-render.jpg', w: 1152, h: 864, alt: 'A photorealistic rendering of the design from the entrance: a steel fridge and two wall ovens on the left, cream raised-panel cabinets, a gas cooktop between two windows, and a gray stone counter that runs on as a bar with two leather chairs.' },
     boardImage: { src: 'img/kitchen-peninsula-board.jpg', w: 1200, h: 900, alt: 'The materials laid out together: a slab of gray stone with dark veins, a cream raised-panel door, marble backsplash tile, beige stone-look floor tile, stitched gray leather, a steel handle and a steel tap.' },
     dots: [['#7f848a', 'Gray stone'], ['#f1ebdc', 'Cream'], ['#e4e3e1', 'Marble tile'], ['#b9a998', 'Stone-look floor'], ['#7d7a75', 'Gray leather']],
