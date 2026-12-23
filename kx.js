@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=c95a4f0a';
+import { KITCHENS } from './kitchens-data.js?v=e064abf1';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -54,6 +54,12 @@ function strokesFor(it) {
   switch (it.t) {
     case 'base': case 'counter': s.push({ pts: it.pts || rectPts(x, y, w, d) }); break;
     case 'terrace': s.push(...terraceStrokes(it)); break;
+    case 'label': s.push({ text: it.text, at: [x, y], size: it.size || 7, maxW: it.maxW }); break;
+    case 'tub': s.push({ pts: rectPts(x, y, w, d) }, { pts: rrectPts(x + 6, y + 6, w - 12, d - 12, 20) }, { pts: circlePts(x + w / 2, y + 20, 3, 12) }); break;
+    case 'toilet': s.push({ pts: rectPts(x, y, w, 18) }, { pts: rrectPts(x + 2, y + 18, w - 4, d - 18, 15) }); break; // tank against the wall behind it (north)
+    // a door: hinge [x, y], `to` = the open leaf's direction, `from` = the closed leaf's direction
+    case 'door': { const { to, from } = it, at = a => [x + w * (to[0] * Math.cos(a) + from[0] * Math.sin(a)), y + w * (to[1] * Math.cos(a) + from[1] * Math.sin(a))]; s.push({ pts: [[x, y], at(0)] }, { pts: Array.from({ length: 13 }, (_, n) => at(n * Math.PI / 24)), thin: true }); break; }
+    case 'dashes': s.push({ pts: it.pts, dash: true }); break;
     case 'freezer': s.push({ pts: rectPts(x, y, w, d) }); label('FREEZER', 7); break;
     case 'upper': case 'hood': s.push({ pts: rectPts(x, y, w, d), dash: true }); break;
     case 'tall': s.push({ pts: rectPts(x, y, w, d) }, { pts: [[x, y], [x + w, y + d]] }, { pts: [[x + w, y], [x, y + d]] }); if (it.label) label(it.label, 7); break;
@@ -97,12 +103,13 @@ function designStrokes(it) {
     case 'sinkround': s.push({ pts: circlePts(x + w / 2, y + d / 2, w / 2), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'cook': s.push({ pts: rrectPts(x, y, w, d, 3), fillC: APPL }); for (const [a, b] of burnersOf(it)) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * (it.burners === 2 ? .26 : .14)), thin: true }); break;
     case 'waterfall': s.push({ pts: rectPts(x, y, w, d), fillC: STONE }); label(it.label || 'GRANITE BAR'); break;
-    case 'pillar': case 'block': s.push({ pts: rectPts(x, y, w, d), fill: true }); break;
-    case 'stool': s.push({ pts: rrectPts(x, y, w, d, Math.min(w, d) * .3), fillC: APPL }); break;
+    case 'pillar': case 'block': s.push(it.chip ? { pts: rectPts(x, y, w, d), fillC: '#bdb9b1' } : { pts: rectPts(x, y, w, d), fill: true }); break;
+    case 'stool': s.push({ pts: it.lowBack ? circlePts(x + w / 2, y + d / 2, w / 2, 28) : rrectPts(x, y, w, d, Math.min(w, d) * .3), fillC: APPL }); break;
     case 'chair': s.push({ pts: rrectPts(x, y, w, d, 5), fillC: APPL }); break;
     case 'pendant': s.push({ pts: circlePts(x, y, 12, 18), dash: true, thin: true }); break;
     case 'seam': s.push({ pts: it.pts, dash: it.dash, thin: it.dash }); break; // a line between two cabinets under one counter, plan only
     case 'label': s.push({ text: it.text, at: [x, y], size: 7, maxW: it.maxW, bg: it.bg && CAB }); break; // plan only
+    case 'toilet': case 'door': s.push(...strokesFor(it).map(q => it.t === 'toilet' ? { ...q, fillC: APPL } : q)); break; // a room beside the kitchen, plan only
     default: s.push({ pts: rectPts(x, y, w, d) });
   }
   return s;
@@ -124,7 +131,7 @@ class Plan {
     const W = k.room.w, D = k.room.d;
     // eraser: quick back-and-forth strokes across the room
     this.erasePath = []; const rows = 7;
-    for (let r = 0; r <= rows; r++) { const yy = -10 + (D + 20) * r / rows; const L = Math.min(-10, ...k.before.map(i => i.x)), a = r % 2 ? W + 10 : L, b = r % 2 ? L : W + 10; this.erasePath.push([a, yy + (r % 2 ? 8 : -8)], [b, yy]); }
+    for (let r = 0; r <= rows; r++) { const yy = -10 + ((k.beforeD || D) + 20) * r / rows; const L = Math.min(-10, ...k.before.map(i => i.x)), a = r % 2 ? W + 10 : L, b = r % 2 ? L : W + 10; this.erasePath.push([a, yy + (r % 2 ? 8 : -8)], [b, yy]); }
     this.eraseLen = lenOf(this.erasePath);
   }
   // ctx is already transformed to plan cm; px = size of one css px in cm
@@ -167,18 +174,20 @@ class Plan {
       }
     }
   }
-  dims(ctx, px, alpha = 1) {
+  dims(ctx, px, alpha = 1, side = 1) {
     const { w: W, d: D } = this.k.room;
     ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = LABEL; ctx.fillStyle = '#3a3632'; ctx.lineWidth = px * .8;
-    const y0 = -WALL_T - 22, x0 = W + WALL_T + 22;
+    const y0 = -WALL_T - 22, L = this.k.dimLeft, x0 = L ? -WALL_T - 22 : W + WALL_T + 22; // dimLeft: when another room stands on the right
     ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.moveTo(0, y0 - 5); ctx.lineTo(0, y0 + 5); ctx.moveTo(W, y0 - 5); ctx.lineTo(W, y0 + 5);
+    ctx.stroke(); ctx.globalAlpha = alpha * side; ctx.beginPath(); // the side size waits for our design when something is drawn in its place before
     ctx.moveTo(x0, 0); ctx.lineTo(x0, D); ctx.moveTo(x0 - 5, 0); ctx.lineTo(x0 + 5, 0); ctx.moveTo(x0 - 5, D); ctx.lineTo(x0 + 5, D);
     // diagonal ticks at the ends, as on the cabinet maker's plan
-    for (const [tx, ty] of [[0, y0], [W, y0], [x0, 0], [x0, D]]) { ctx.moveTo(tx - 3.5 * px, ty + 3.5 * px); ctx.lineTo(tx + 3.5 * px, ty - 3.5 * px); }
-    ctx.stroke();
+    const tick = (tx, ty) => { ctx.moveTo(tx - 3.5 * px, ty + 3.5 * px); ctx.lineTo(tx + 3.5 * px, ty - 3.5 * px); };
+    tick(x0, 0); tick(x0, D); ctx.stroke();
+    ctx.globalAlpha = alpha; ctx.beginPath(); tick(0, y0); tick(W, y0); ctx.stroke();
     ctx.font = `400 ${11 * px}px "Hanken Grotesk", Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.fillText(String(W), W / 2, y0 - 4 * px);
-    ctx.save(); ctx.translate(x0 + 4 * px, D / 2); ctx.rotate(Math.PI / 2); ctx.textBaseline = 'bottom'; ctx.fillText(String(D), 0, -2 * px); ctx.restore();
+    ctx.save(); ctx.globalAlpha = alpha * side; ctx.translate(x0 + (L ? -4 : 4) * px, D / 2); ctx.rotate(L ? -Math.PI / 2 : Math.PI / 2); ctx.textBaseline = 'bottom'; ctx.fillText(String(D), 0, -2 * px); ctx.restore();
     ctx.restore();
   }
   strokes(ctx, px, plan, upto, color, design) {
@@ -241,6 +250,8 @@ class Plan {
       this.strokes(ctx, px, this.after, a * this.after.total, opts.color || INK, true);
     }
     this.walls(ctx, px, e < .5);
+    // columns: concrete that stays put, never rubbed out or redrawn between the original and our design
+    ctx.fillStyle = INK; for (const [x, y, w, d] of this.k.columns || []) ctx.fillRect(x, y, w, d);
   }
 }
 function wallRect(wl, W, D) {
@@ -369,13 +380,15 @@ class Model {
       upper: this.M(c.upper || c.front, { roughness: c.upperRough ?? .45 }),
       upperGlass: this.M(c.upperGlass || '#b9bfc5', { roughness: .1, metalness: .1 }),
       upper2: this.M(c.upper2 || c.front, { roughness: .45 }),
+      navy: this.M(c.navy || '#2b3547', { roughness: .5 }),
+      gunmetal: this.M('#5b5a58', { metalness: .4, roughness: .35 }),
       stool: this.M(c.stool || '#efe9dd', { roughness: .6 }),
       stoolLeg: this.M(c.stoolLeg || '#3a3a3a', { metalness: .4, roughness: .4 }),
       wood: this.M('#ffffff', { map: oakTex(c.wood || '#c9a57c'), roughness: .6 }),
       waterfall: this.M('#ffffff', { map: stoneTex('quartzite', c.waterfall || '#8b7b5c', c.waterfallVein || '#3e3c30', c.waterfallVein2 || '#c9a46a'), roughness: .18 }),
       pillar: this.M('#ffffff', { map: travertineTex(), roughness: .85 }),
       pendant: this.M(c.pendant || '#f4f1ea', { roughness: .4, side: THREE.DoubleSide, emissive: '#fff1d6', emissiveIntensity: .25 }),
-      fridge: c.fridge === 'white' ? this.M('#f2f2f0', { roughness: .3 }) : this.M('#cdd0d1', { metalness: .22, roughness: .28 }),
+      fridge: c.fridge === 'white' ? this.M('#f2f2f0', { roughness: .3 }) : this.M(c.fridge || '#cdd0d1', { metalness: .22, roughness: .28 }),
     };
     if (c.backsplash === 'mosaic') m.splash = this.M('#ffffff', { map: mosaicTex(), roughness: .2 });
     else if (c.backsplash === 'band') m.splash = this.M('#ffffff', { map: tileTex(true), roughness: .2 });
@@ -404,6 +417,7 @@ class Model {
     return this.box(x + inset - depth, y + u0, z0, x + inset, y + u1, z1, mat);
   }
   handleBar(it, u0, u1, z, mat, vertical = false, zlen = 0) {
+    if (it.noHandle) return;
     const { x, y, w, d } = it, f = it.f, out = 3.4, t = 1.2;
     if (vertical) {
       const uc = (u0 + u1) / 2;
@@ -419,6 +433,13 @@ class Model {
   }
   // a door or drawer front; colors.frontStyle 'raised' adds the raised centre panel
   door(it, u0, u1, z0, z1, mat) {
+    if (this.k.colors.frontStyle === 'shaker') {
+      // a flat panel inside a raised frame
+      const b = Math.min(6, (z1 - z0) * .28, (u1 - u0) * .2);
+      this.frontRect(it, u0, u1, z0, z1, mat, .6);
+      this.frontRect(it, u0, u1, z0, z0 + b, mat, 2); this.frontRect(it, u0, u1, z1 - b, z1, mat, 2);
+      this.frontRect(it, u0, u0 + b, z0 + b, z1 - b, mat, 2); this.frontRect(it, u1 - b, u1, z0 + b, z1 - b, mat, 2); return;
+    }
     this.frontRect(it, u0, u1, z0, z1, mat);
     if (this.k.colors.frontStyle !== 'raised') return;
     const b = Math.min(7, (z1 - z0) * .24, (u1 - u0) * .2);
@@ -450,7 +471,7 @@ class Model {
     }
   }
   base(it) {
-    const { x, y, w, d } = it, m = this.m, inset = 2;
+    const { x, y, w, d } = it, inset = 2, m = it.mat ? { ...this.m, front: this.m[it.mat], body: this.m[it.mat] } : this.m; // mat: an island in its own colour
     this.group(.1 + (it.order || 0) * .05);
     // carcass
     let bx0 = x, by0 = y, bx1 = x + w, by1 = y + d;
@@ -470,7 +491,9 @@ class Model {
       const fm = it.white ? m.white : m.fridge; m = { ...m, fridge: fm };
       this.box(x, y, 0, x + w, y + d, it.h || 185, m.fridge);
       const L = this.runLen(it);
-      if (it.french) {
+      if (it.doors4) {
+        for (const [a, b] of [[.5, L / 2 - .3], [L / 2 + .3, L - .5]]) { this.frontRect(it, a, b, 82, (it.h || 185) - 1, m.fridge, 1.8); this.frontRect(it, a, b, 2, 79, m.fridge, 1.8); }
+      } else if (it.french) {
         this.frontRect(it, .5, L / 2 - .3, 75, (it.h || 185) - 1, m.fridge, 1.4); this.frontRect(it, L / 2 + .3, L - .5, 75, (it.h || 185) - 1, m.fridge, 1.4);
         this.handleBar(it, L / 2 - 6, L / 2 - 4, 95, m.handle, true, 70); this.handleBar(it, L / 2 + 4, L / 2 + 6, 95, m.handle, true, 70);
         this.frontRect(it, .5, L - .5, 2, 74, m.fridge, 1.4); this.handleBar(it, L * .2, L * .8, 66);
@@ -487,7 +510,7 @@ class Model {
       const n = it.count || 2; let z = 10;
       this.frontRect(it, .4, L - .4, 0, 10, m.toe);
       const z1st = it.zOvens || 40; // height the lower oven starts at
-      if (z1st > 14) this.frontRect(it, .4, L - .4, z + .4, z1st, m.front); z = z1st;
+      if (z1st > 14) { if (this.k.colors.frontStyle === 'shaker') { this.door(it, .4, L - .4, z + .4, z1st, m.front); this.handleBar(it, L * .25, L * .75, z1st - 6); } else this.frontRect(it, .4, L - .4, z + .4, z1st, m.front); } z = z1st;
       for (let i = 0; i < n; i++) { this.frontRect(it, 1.5, L - 1.5, z + 1, z + 58, m.glassDark, 2.2); this.handleBar(it, L * .15, L * .85, z + 44); z += 60; }
       const sp = it.split ? [z, it.split, H] : [z, H]; // split: a flap (microwave) under the top door
       for (let i = 1; i < sp.length; i++) { this.door(it, .4, L - .4, sp[i - 1] + .4, sp[i] - .4, m.front); this.handleBar(it, L * .25, L * .75, sp[i - 1] + 6); }
@@ -501,12 +524,12 @@ class Model {
     const mat = it.mat === 'wood' ? m.wood : it.mat === 'glass' ? m.upperGlass : it.mat === 'upper2' ? m.upper2 : m.upper;
     if (it.mat === 'open') {
       // open shelf: wood shell with the inside showing
-      const sh = 1.8, ins = it.f === 'w' ? [x + 4, y, x + w, y + d] : it.f === 'e' ? [x, y, x + w - 4, y + d] : it.f === 's' ? [x, y, x + w, y + d - 4] : [x, y + 4, x + w, y + d];
+      const sh = 1.8, ins = it.flush ? [x, y, x + w, y + d] : it.f === 'w' ? [x + 4, y, x + w, y + d] : it.f === 'e' ? [x, y, x + w - 4, y + d] : it.f === 's' ? [x, y, x + w, y + d - 4] : [x, y + 4, x + w, y + d];
       const wd = it.shell === 'white' ? m.white : m.wood;
       this.box(ins[0], ins[1], z0, ins[2], ins[3], z0 + sh, wd); this.box(ins[0], ins[1], z1 - sh, ins[2], ins[3], z1, wd);
       const back = it.f === 'w' ? [x + w - 1, y, x + w, y + d] : it.f === 'e' ? [x, y, x + 1, y + d] : it.f === 's' ? [x, y, x + w, y + 1] : [x, y + d - 1, x + w, y + d];
       this.box(back[0], back[1], z0, back[2], back[3], z1, it.shell === 'white' ? m.white : this.M('#c9a57f', { roughness: .7 }));
-      const n = Math.max(1, Math.round(this.runLen(it) / 40));
+      const n = it.n || Math.max(1, Math.round(this.runLen(it) / 40));
       for (let i = 0; i <= n; i++) { const u = this.runLen(it) * i / n; if (it.f === 'w' || it.f === 'e') this.box(ins[0], y + Math.min(d - sh, u), z0, ins[2], y + Math.min(d, u + sh), z1, wd); else this.box(x + Math.min(w - sh, u), ins[1], z0, x + Math.min(w, u + sh), ins[3], z1, wd); }
       return;
     }
@@ -530,9 +553,9 @@ class Model {
       const back = it.tap || 'n'; const cx = x + w / 2, cy = y + d / 2;
       if (it.tapAt) {
         // tap standing at a corner, its spout turned toward the middle of the sink
-        const [ax, ay] = it.tapAt, an = Math.atan2(cy - ay, cx - ax), L = 23;
-        this.cyl(ax, ay, 90, 122, 1.4, m.steel, this.cur);
-        const sp = this.box(-L / 2, -1, 120, L / 2, 1, 122.5, m.steel);
+        const tm = it.tapMat ? m[it.tapMat] : m.steel, [ax, ay] = it.tapAt, an = Math.atan2(cy - ay, cx - ax), L = 23;
+        this.cyl(ax, ay, 90, 122, 1.4, tm, this.cur);
+        const sp = this.box(-L / 2, -1, 120, L / 2, 1, 122.5, tm);
         sp.rotation.y = -an; sp.position.set((ax + Math.cos(an) * (L / 2 - 1)) * S, sp.position.y, (ay + Math.sin(an) * (L / 2 - 1)) * S);
         return;
       }
@@ -540,6 +563,8 @@ class Model {
       this.cyl(tx, ty, 90, 122, 1.4, m.steel, this.cur);
       const spout = this.box(Math.min(tx, cx) - 1, Math.min(ty, cy) - 1, 120, Math.max(tx, cx) + 1, Math.max(ty, cy) + 1, 122.5, m.steel);
       spout.scale.multiplyScalar(1);
+    } else if (it.t === 'cook' && it.induction) {
+      this.box(x, y, 90, x + w, y + d, 90.5, m.black); // a flush glass cooktop
     } else if (it.t === 'cook') {
       this.box(x, y, 90, x + w, y + d, 90.6, it.glass ? m.black : m.steel);
       for (const [a, b] of burnersOf(it)) {
@@ -553,6 +578,7 @@ class Model {
       this.frontRect(it, .4, L - .4, 10.5, 85.5, it.steel || it.t === 'oven' ? m.darkSteel : m.front, 2.2);
       if (it.t === 'oven') { this.frontRect(it, 2, L - 2, 20, 72, mat, 2.6); this.handleBar(it, L * .15, L * .85, 76); }
       else if (it.steel) { this.frontRect(it, .8, L - .8, 11, 85, m.steel, 2.4); this.handleBar(it, L * .2, L * .8, 76); }
+      else if (this.k.colors.frontStyle === 'shaker') { this.door(it, .8, L - .8, 11, 85.5, m.front); this.handleBar(it, L * .22, L * .78, 79); }
       else if (it.strip) { this.door(it, .8, L - .8, 11, 73, m.front); this.frontRect(it, .8, L - .8, 73.5, 85.5, m.steel, 2.6); } // cabinet door under a steel control strip
     }
   }
@@ -563,6 +589,7 @@ class Model {
     // walls with window openings
     this.walls = this.group(0);
     for (const wl of k.walls) {
+      if (wl.only2d) continue;
       const side = wl.side || wl, r = wallRect(wl, W, D), wins = (k.windows || []).filter(n => n.wall === side).sort((a, b) => a.from - b.from), horiz = side === 'n' || side === 's';
       if (wl.gap) { this.box(r.x, r.y, 0, r.x + r.w, r.y + r.d, wl.gap[0], m.wall); this.box(r.x, r.y, wl.gap[1], r.x + r.w, r.y + r.d, H, m.wall); continue; }
       let pos = horiz ? r.x : r.y; const end = horiz ? r.x + r.w : r.y + r.d;
@@ -660,8 +687,18 @@ class Model {
         top.rotation.x = -Math.PI / 2; top.position.y = 86 * S; top.castShadow = top.receiveShadow = true; this.cur.add(top);
       }
       else if (it.t === 'counter' && !it.only2d) { this.group(.3); this.box(it.x, it.y, 86, it.x + it.w, it.y + it.d, 90, m.counter); }
-      else if (it.t === 'panel') { this.group(.15); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, it.h || 90, it.mat === 'white' ? m.white : m.front); }
+      else if (it.t === 'panel') { this.group(.15); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, it.h || 90, it.mat ? m[it.mat] : m.front); }
       else if (it.t === 'block') { this.group(0); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, H, m.wall); }
+      else if (it.t === 'pillar' && it.chip) {
+        // small split-face stones, gray
+        this.group(.2); const tones = ['#96938d', '#a3a09a', '#8a8781', '#adaaa4', '#7e7b76', '#9c9993'];
+        const paint = shade => (g, w, h) => {
+          g.fillStyle = shade ? '#333' : '#7f7b74'; g.fillRect(0, 0, w, h); seed = 11;
+          for (let y = 0; y < h; y += 16) { let x = -rnd() * 12; while (x < w) { const bw = 10 + rnd() * 16, t = Math.floor(rnd() * 6), v = 90 + rnd() * 165 | 0; g.fillStyle = shade ? `rgb(${v},${v},${v})` : tones[t]; g.fillRect(x + .8, y + .8, bw - 1.6, 14.4); if (!shade) { g.fillStyle = '#ffffff30'; g.fillRect(x + 1, y + 1, bw - 2, 3); g.fillStyle = '#0000002e'; g.fillRect(x + 1, y + 11, bw - 2, 4); } x += bw; } }
+        };
+        const side = L => { const rep = [L / 38, H / 38], map = canvasTex(256, 256, paint(false), rep), bump = canvasTex(256, 256, paint(true), rep); bump.colorSpace = THREE.NoColorSpace; return this.M('#ffffff', { map, bumpMap: bump, bumpScale: 3, roughness: .95 }); };
+        const a = side(it.d), b = side(it.w), p = this.box(it.x, it.y, it.z0 || 0, it.x + it.w, it.y + it.d, H, a); p.material = [a, a, b, b, b, b];
+      }
       else if (it.t === 'pillar') {
         // stone cladding: courses of 12 cm, two or three stones a side, each its own shade
         this.group(.2); this.box(it.x + 1, it.y + 1, 0, it.x + it.w - 1, it.y + it.d - 1, H, this.M('#6f5a41', { roughness: .95 }));
@@ -677,6 +714,18 @@ class Model {
       }
       else if (it.t === 'shelf') { this.group(.8); this.box(it.x, it.y, it.z, it.x + it.w, it.y + it.d, it.z + 3, m.wood); }
       else if (it.t === 'frame') { this.group(.8); this.box(it.x, it.y, it.z, it.x + it.w, it.y + 2, it.z + it.h, m.black); this.box(it.x + 2.5, it.y + 2, it.z + 2.5, it.x + it.w - 2.5, it.y + 2.3, it.z + it.h - 2.5, this.M('#a9a7a3', { roughness: .8 })); }
+      else if (it.t === 'stool' && it.lowBack) {
+        // a round upholstered stool with a low curved back (away from the counter, south) on thin black legs
+        this.group(.9); const cx = it.x + it.w / 2, cy = it.y + it.d / 2, r = it.w / 2, sh = it.h || 62, q = r * .62;
+        for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.cyl(cx + a * q, cy + b * q, 0, sh, .9, m.black);
+        const add = (g, mat, z) => { const o = new THREE.Mesh(g, mat); o.position.set(cx * S, z * S, cy * S); o.castShadow = true; this.cur.add(o); return o; };
+        add(new THREE.TorusGeometry(q * 1.414 * S, .8 * S, 8, 40), m.black, 22).rotation.x = Math.PI / 2;
+        add(new THREE.CylinderGeometry(r * S, r * .94 * S, 6 * S, 40), m.stool, sh + 3);
+        const bm = m.stool.clone(); bm.side = THREE.DoubleSide;
+        add(new THREE.CylinderGeometry(r * 1.02 * S, r * S, 20 * S, 40, 1, true, -Math.PI * .45, Math.PI * .9), bm, sh + 15);
+        add(new THREE.CylinderGeometry(r * .9 * S, r * .9 * S, 20 * S, 40, 1, true, -Math.PI * .45, Math.PI * .9), bm, sh + 15);
+        const lip = add(new THREE.RingGeometry(r * .9 * S, r * 1.02 * S, 40, 1, Math.PI * 1.05, Math.PI * .9), bm, sh + 25); lip.rotation.x = -Math.PI / 2;
+      }
       else if (it.t === 'stool') {
         this.group(.75); const cx = it.x + it.w / 2, cy = it.y + it.d / 2, r = it.w / 2, sh = it.h || 65;
         for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.cyl(cx + a * r * .55, cy + b * r * .55, 0, sh, .9, m.stoolLeg);
@@ -851,7 +900,7 @@ class Viewer {
   // plan-to-screen fit shared by the drawing and the 3D top view
   fit() {
     const k = this.k, W = k.room.w, D = k.room.d, m = WALL_T + 62;
-    const bw = W + 2 * m, bh = D + 2 * m, s = Math.min(this.vw / bw, this.vh / bh);
+    const bw = W + 2 * m, bh = D + 2 * (k.marginY ? WALL_T + k.marginY : m), s = Math.min(this.vw / bw, this.vh / bh);
     return { s, ox: (this.vw - W * s) / 2, oy: (this.vh - D * s) / 2, bw, bh };
   }
   drawPlan(e, a) {
@@ -860,7 +909,7 @@ class Viewer {
     c.setTransform(f.s * this.dpr, 0, 0, f.s * this.dpr, f.ox * this.dpr, f.oy * this.dpr);
     const px = 1 / f.s;
     this.plan.draw(c, px, e, a);
-    this.plan.dims(c, px);
+    this.plan.dims(c, px, 1, this.k.sideDimLater ? a : 1);
   }
   camTo(t) {
     const k = this.k, W = k.room.w * S, D = k.room.d * S, f = this.fit();
@@ -938,7 +987,7 @@ if (box) {
   addEventListener('hashchange', () => choose(location.hash.slice(1)));
   document.fonts?.ready.then(() => viewer.frame(viewer.time));
   choose(location.hash.slice(1));
-  // testing: kitchens.html?t=7.5#galley shows that moment
+  // testing: kitchens.html?t=7.5#peninsula shows that moment
   const qt = new URLSearchParams(location.search).get('t');
   if (qt != null) { const T = +qt; viewer.mark(Math.max(0, viewer.stops.filter(s => s <= T).length - 1)); viewer.jump(T); setTimeout(() => viewer.frame(T), 300); }
   box.classList.add('k3d-live');
