@@ -174,7 +174,7 @@ export const KITCHENS = [
       w: 737, h: 524,
       text: 'The same wall of this kitchen, before and after. The freezer and stove stood on their own beneath the windows. Now one continuous counter runs all the way around, with the cooktop built in. Drag the handle to compare.',
     },
-    people: { src: 'img/kitchen-peninsula-story.jpg', w: 1173, h: 832, alt: 'The same kitchen on a Thursday night: a woman seen from behind, cooking at the back counter, with pots on the cooktop and the stone bar full of challahs, salads, a kugel, a cake and two cups of coffee.' },
+    people: { src: 'img/kitchen-peninsula-story-teabags.jpg', w: 1173, h: 832, alt: 'The same kitchen on a Thursday night: a woman seen from behind, cooking at the back counter, with pots on the cooktop and the stone bar full of challahs, salads, a kugel, a cake and two cups of tea.' },
     render: { src: 'img/kitchen-peninsula-render.jpg', w: 1152, h: 864, alt: 'A photo-realistic rendering of the design from the entrance: a steel fridge and two wall ovens on the left, cream raised-panel cabinets, a gas cooktop between two windows, and a gray stone counter that runs on as a bar with two leather chairs.' },
     boardImage: { src: 'img/kitchen-peninsula-board.jpg', w: 1200, h: 900, alt: 'The materials laid out together: a slab of gray stone with dark veins, a cream raised-panel door, marble backsplash tile, beige stone-look floor tile, stitched gray leather, a steel handle and a steel tap.' },
     dots: [['#7f848a', 'Gray stone'], ['#f1ebdc', 'Cream'], ['#e4e3e1', 'Marble tile'], ['#b9a998', 'Stone-look floor'], ['#7d7a75', 'Gray leather']],
@@ -184,7 +184,7 @@ export const KITCHENS = [
       s3: 'The materials: veined gray stone, cream raised-panel doors, marble tile behind the counters, stone-look floor tile, gray leather for the chairs, and steel.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the whole room in daylight from the entrance.',
       s4: 'The finished kitchen, with lights under the wall cabinets.',
-      sP: 'She comes home from work and cooks for a house full of married children, spreading everything across a continuous counter with a meat sink on one side and a dairy sink on the other. When the cooking winds down, the stone bar at the end is waiting for her and her husband to share coffee.',
+      sP: 'After work, she prepares for a busy Shabbos with multiple married children and their young families, spreading everything across a continuous counter with a meat sink on one side and a dairy sink on the other. When the cooking winds down, the stone bar at the end is waiting for her and her husband to share a cup of tea.',
     }),
   },
   {
