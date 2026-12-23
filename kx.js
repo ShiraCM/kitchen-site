@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=49999d1e';
+import { KITCHENS } from './kitchens-data.js?v=7834b004';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -38,11 +38,21 @@ function burnersOf(it) {
   if (it.burners === 2) return it.w >= it.d ? [[.27, .5], [.73, .5]] : [[.5, .27], [.5, .73]];
   return [[.28, .28], [.72, .28], [.28, .72], [.72, .72]];
 }
+// an outdoor space on the "original" plan: hatched, with its name in a clear band across the middle
+function terraceStrokes({ x, y, w, d, label }) {
+  const s = [], band = 17, mid = y + d / 2;
+  for (const [y0, y1] of [[y, mid - band], [mid + band, y + d]]) for (let c = 14; c < w + (y1 - y0); c += 14) {
+    const a = Math.max(0, c - (y1 - y0)), b = Math.min(w, c);
+    s.push({ pts: [[x + a, y0 + c - a], [x + b, y0 + c - b]], thin: true });
+  }
+  s.push({ text: label || 'TERRACE', at: [x + w / 2, mid], size: 9 }); return s;
+}
 function strokesFor(it) {
   const { x, y, w, d } = it, s = [];
   const label = (t, size = 9) => s.push({ text: t, at: [x + w / 2, y + d / 2], size });
   switch (it.t) {
     case 'base': case 'counter': s.push({ pts: it.pts || rectPts(x, y, w, d) }); break;
+    case 'terrace': s.push(...terraceStrokes(it)); break;
     case 'freezer': s.push({ pts: rectPts(x, y, w, d) }); label('FREEZER', 7); break;
     case 'upper': case 'hood': s.push({ pts: rectPts(x, y, w, d), dash: true }); break;
     case 'tall': s.push({ pts: rectPts(x, y, w, d) }, { pts: [[x, y], [x + w, y + d]] }, { pts: [[x + w, y], [x, y + d]] }); if (it.label) label(it.label, 7); break;
@@ -79,7 +89,7 @@ function designStrokes(it) {
     case 'ovens': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }, { pts: rectPts(x + 5, y + 5, w - 10, d - 10), fillC: APPL, thin: true }); label(it.label || 'OVENS'); break;
     case 'fridge': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); label('FRIDGE'); break;
     case 'range': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); for (const [a, b] of [[.3, .22], [.7, .22], [.3, .78], [.7, .78], ...(it.d > 80 ? [[.5, .5]] : [])]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13), thin: true }); break;
-    case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('DW'); break;
+    case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('DW', 7, it.at); break;
     case 'oven': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('OVEN'); break;
     case 'sink': s.push({ pts: rrectPts(x, y, w, d, it.r || 6), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'sinkround': s.push({ pts: circlePts(x + w / 2, y + d / 2, w / 2), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
@@ -95,7 +105,7 @@ function designStrokes(it) {
 }
 const lenOf = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
 function planOf(items, design) {
-  const order = ['block', 'base', 'counter', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant'];
+  const order = ['terrace', 'block', 'base', 'counter', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant'];
   const list = items.filter(it => it.plan !== false).slice().sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
   const strokes = list.flatMap(design ? designStrokes : strokesFor).map(s => ({ ...s, len: s.pts ? Math.max(1, lenOf(s.pts)) : 12 }));
   let acc = 0; for (const s of strokes) { s.start = acc; acc += s.len; } return { strokes, total: acc };
@@ -109,7 +119,7 @@ class Plan {
     const W = k.room.w, D = k.room.d;
     // eraser: quick back-and-forth strokes across the room
     this.erasePath = []; const rows = 7;
-    for (let r = 0; r <= rows; r++) { const yy = -10 + (D + 20) * r / rows; const a = r % 2 ? W + 10 : -10, b = r % 2 ? -10 : W + 10; this.erasePath.push([a, yy + (r % 2 ? 8 : -8)], [b, yy]); }
+    for (let r = 0; r <= rows; r++) { const yy = -10 + (D + 20) * r / rows; const L = Math.min(-10, ...k.before.map(i => i.x)), a = r % 2 ? W + 10 : L, b = r % 2 ? L : W + 10; this.erasePath.push([a, yy + (r % 2 ? 8 : -8)], [b, yy]); }
     this.eraseLen = lenOf(this.erasePath);
   }
   // ctx is already transformed to plan cm; px = size of one css px in cm
@@ -118,11 +128,16 @@ class Plan {
     ctx.fillStyle = INK;
     // wallsBefore: the walls as they were, when the renovation moved or opened one
     for (const wl of (before && this.k.wallsBefore) || this.k.walls) {
+      if (wl.plan === false) continue; // 3D only
       const r = wallRect(wl, W, D);
       // a wall opened above the counter (gap: [from height, to height]): outline only
       if (wl.gap) { ctx.save(); ctx.fillStyle = CAB; ctx.fillRect(r.x, r.y, r.w, r.d); ctx.strokeStyle = INK; ctx.lineWidth = px * .9; ctx.strokeRect(r.x, r.y, r.w, r.d); ctx.restore(); continue; }
       // cut window gaps
       const side = wl.side || wl, wins = (this.k.windows || []).filter(n => n.wall === side);
+      if (wl.win) { // a window in a free piece of wall (plan only)
+        const [a, b] = wl.win; ctx.fillRect(r.x, r.y, a - r.x, r.d); ctx.fillRect(b, r.y, r.x + r.w - b, r.d);
+        ctx.strokeStyle = INK; ctx.lineWidth = px * .9; ctx.beginPath(); ctx.rect(a, r.y, b - a, r.d); ctx.moveTo(a, r.y + r.d / 2); ctx.lineTo(b, r.y + r.d / 2); ctx.stroke(); continue;
+      }
       if (!wins.length) { ctx.fillRect(r.x, r.y, r.w, r.d); continue; }
       const horiz = side === 'n' || side === 's';
       let cuts = wins.map(n => [n.from, n.to, n.door]).sort((a, b) => a[0] - b[0]);
@@ -481,11 +496,12 @@ class Model {
     if (it.mat === 'open') {
       // open shelf: wood shell with the inside showing
       const sh = 1.8, ins = it.f === 'w' ? [x + 4, y, x + w, y + d] : it.f === 'e' ? [x, y, x + w - 4, y + d] : it.f === 's' ? [x, y, x + w, y + d - 4] : [x, y + 4, x + w, y + d];
-      this.box(ins[0], ins[1], z0, ins[2], ins[3], z0 + sh, m.wood); this.box(ins[0], ins[1], z1 - sh, ins[2], ins[3], z1, m.wood);
+      const wd = it.shell === 'white' ? m.white : m.wood;
+      this.box(ins[0], ins[1], z0, ins[2], ins[3], z0 + sh, wd); this.box(ins[0], ins[1], z1 - sh, ins[2], ins[3], z1, wd);
       const back = it.f === 'w' ? [x + w - 1, y, x + w, y + d] : it.f === 'e' ? [x, y, x + 1, y + d] : it.f === 's' ? [x, y, x + w, y + 1] : [x, y + d - 1, x + w, y + d];
-      this.box(back[0], back[1], z0, back[2], back[3], z1, this.M('#c9a57f', { roughness: .7 }));
+      this.box(back[0], back[1], z0, back[2], back[3], z1, it.shell === 'white' ? m.white : this.M('#c9a57f', { roughness: .7 }));
       const n = Math.max(1, Math.round(this.runLen(it) / 40));
-      for (let i = 0; i <= n; i++) { const u = this.runLen(it) * i / n; if (it.f === 'w' || it.f === 'e') this.box(ins[0], y + Math.min(d - sh, u), z0, ins[2], y + Math.min(d, u + sh), z1, m.wood); else this.box(x + Math.min(w - sh, u), ins[1], z0, x + Math.min(w, u + sh), ins[3], z1, m.wood); }
+      for (let i = 0; i <= n; i++) { const u = this.runLen(it) * i / n; if (it.f === 'w' || it.f === 'e') this.box(ins[0], y + Math.min(d - sh, u), z0, ins[2], y + Math.min(d, u + sh), z1, wd); else this.box(x + Math.min(w - sh, u), ins[1], z0, x + Math.min(w, u + sh), ins[3], z1, wd); }
       return;
     }
     this.box(x, y, z0, x + w, y + d, z1, m.body);
@@ -589,6 +605,7 @@ class Model {
       if (wl === 'e') this.box(W - .6, b.from, zb, W, b.to, b.top || 150, m.splash);
     }
     for (const it of k.after) {
+      if (it.only2d) continue;
       if (it.t === 'base') this.base(it);
       else if (it.t === 'tall') this.tall(it, 'tall');
       else if (it.t === 'ovens') this.tall(it, 'ovens');
@@ -631,14 +648,28 @@ class Model {
       else if (it.t === 'counter' && !it.only2d) { this.group(.3); this.box(it.x, it.y, 86, it.x + it.w, it.y + it.d, 90, m.counter); }
       else if (it.t === 'panel') { this.group(.15); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, it.h || 90, it.mat === 'white' ? m.white : m.front); }
       else if (it.t === 'block') { this.group(0); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, H, m.wall); }
-      else if (it.t === 'pillar') { this.group(.2); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, H, m.pillar); }
+      else if (it.t === 'pillar') {
+        // stone cladding: courses of 12 cm, two or three stones a side, each its own shade
+        this.group(.2); this.box(it.x + 1, it.y + 1, 0, it.x + it.w - 1, it.y + it.d - 1, H, this.M('#6f5a41', { roughness: .95 }));
+        const st = ['#d3b283', '#c6a06b', '#dcc199', '#bd9561', '#cfae7f'].map(c => this.M(c, { roughness: .95 }));
+        for (let z = 0, i = 0; z < H - 1; z += 12, i++) {
+          const cut = i % 2 ? .36 : .62, zt = Math.min(H, z + 11.4);
+          for (const [a, b, q] of [[0, cut, 0], [cut, 1, 1]]) {
+            const g = .3, mat = j => st[(i * 3 + q * 2 + j) % 5];
+            this.box(it.x + it.w * a + g, it.y + it.d - 1, z, it.x + it.w * b - g, it.y + it.d, zt, mat(0)); this.box(it.x + it.w * a + g, it.y, z, it.x + it.w * b - g, it.y + 1, zt, mat(1));
+            this.box(it.x + it.w - 1, it.y + it.d * a + g, z, it.x + it.w, it.y + it.d * b - g, zt, mat(2)); this.box(it.x, it.y + it.d * a + g, z, it.x + 1, it.y + it.d * b - g, zt, mat(3));
+          }
+        }
+      }
+      else if (it.t === 'shelf') { this.group(.8); this.box(it.x, it.y, it.z, it.x + it.w, it.y + it.d, it.z + 3, m.wood); }
+      else if (it.t === 'frame') { this.group(.8); this.box(it.x, it.y, it.z, it.x + it.w, it.y + 2, it.z + it.h, m.black); this.box(it.x + 2.5, it.y + 2, it.z + 2.5, it.x + it.w - 2.5, it.y + 2.3, it.z + it.h - 2.5, this.M('#a9a7a3', { roughness: .8 })); }
       else if (it.t === 'stool') {
         this.group(.75); const cx = it.x + it.w / 2, cy = it.y + it.d / 2, r = it.w / 2, sh = it.h || 65;
         for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.cyl(cx + a * r * .55, cy + b * r * .55, 0, sh, .9, m.stoolLeg);
         const seat = new THREE.Mesh(new THREE.CylinderGeometry(r * S, r * .9 * S, .05, 24), m.stool); seat.position.set(cx * S, (sh + 2.5) * S, cy * S); seat.castShadow = true; this.cur.add(seat);
       }
       else if (it.t === 'chair') {
-        this.group(.75); const { x, y, w, d } = it, sh = it.h || 45, bt = sh + 43; // seat and back heights
+        this.group(.75); const { x, y, w, d } = it, sh = it.h || 45, bt = sh + (it.bh || 43); // seat and back heights
         for (const [a, b] of [[x + 3, y + 3], [x + w - 3, y + 3], [x + w - 3, y + d - 3], [x + 3, y + d - 3]]) this.cyl(a, b, 0, sh, 1.3, m.stoolLeg);
         this.box(x, y, sh - 1, x + w, y + d, sh + 3, m.stool);
         const bs = it.back || 'n';
@@ -659,12 +690,12 @@ class Model {
           this.cyl(it.x, it.y, z + 16, z + 22, 6.5, m.wood, this.cur, 24);
           const glow = new THREE.Mesh(new THREE.CircleGeometry(5.5 * S, 20), this.M('#fff5dc', { emissive: '#fff1cf', emissiveIntensity: 1.4 })); glow.rotation.x = Math.PI / 2; glow.position.set(it.x * S, (z - .1) * S, it.y * S); this.cur.add(glow);
         } else {
-          const shade = new THREE.Mesh(new THREE.SphereGeometry(13 * S, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m.pendant); shade.position.set(it.x * S, z * S, it.y * S); this.cur.add(shade);
+          const shade = new THREE.Mesh(new THREE.SphereGeometry((it.r || 13) * S, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), m.pendant); shade.position.set(it.x * S, z * S, it.y * S); this.cur.add(shade);
         }
       }
     }
     // floor: the plan drawing, then the floor colour fades in as the view comes down
-    const pad = WALL_T;
+    const pad = k.pad || WALL_T; // pad: how far the plan on the floor reaches past the room
     const fw = (W + 2 * pad) * S, fd = (D + 2 * pad) * S;
     this.planTexCanvas = document.createElement('canvas');
     const ppcm = 3; this.planTexCanvas.width = Math.round((W + 2 * pad) * ppcm); this.planTexCanvas.height = Math.round((D + 2 * pad) * ppcm);
@@ -742,7 +773,7 @@ class Viewer {
     this.photo.classList.toggle('kx-whole', k.photo.fit === 'contain');
     this.tagName.textContent = k.name;
     // stages: five, or six when there is a rendering
-    this.stops = k.render ? R_STOPS : STOPS; this.names = k.render ? R_NAMES : NAMES;
+    this.stops = k.render ? R_STOPS : STOPS; this.names = (k.render ? R_NAMES : NAMES).slice(); if (k.originalName) this.names[0] = k.originalName;
     if (k.render) { this.render.src = k.render.src; this.render.alt = k.render.alt; } else this.render.removeAttribute('src');
     this.sbtns = (k.render ? R_SHORT : SHORT).map((t, i) => {
       const b = document.createElement('button'); b.type = 'button';
