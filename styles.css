@@ -442,7 +442,7 @@ nav.links a[aria-current]{text-decoration:underline;text-underline-offset:7px;te
 
 /* The first paragraph fills in word by word, and the plan answers each problem as you scroll (owner, Dec 23: "more dynamic"). Script: end of site.js */
 .home .intro{padding:clamp(64px,10vw,150px) 0 clamp(40px,6vw,90px)}
-.home .intro .lede{max-width:none;font-size:clamp(29px,4.1vw,60px);line-height:1.2}
+.home .intro .lede{max-width:none;font-size:clamp(26px,3.2vw,46px);line-height:1.25}
 .intro .lede span{transition:color .35s}
 .intro .lede span.dim{color:#a59d8c}
 .live-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px clamp(32px,6vw,96px);align-items:end}
@@ -543,3 +543,11 @@ nav.links a[aria-current]{text-decoration:underline;text-underline-offset:7px;te
   .kxx .kx-nav{grid-column:2;grid-row:3;align-self:start}
   .kxx .kx-fill{object-fit:cover}
 }
+
+/* Opening picture: line under the headline, and a darker top edge so the menu and logo stay readable over the lamps */
+.hero-sub{font-size:clamp(17px,1.35vw,20px);line-height:1.5;max-width:none;text-wrap:pretty}
+.home .hero-copy{gap:14px}
+.home .hero-actions{margin-top:12px}
+.hero::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:190px;pointer-events:none;background:linear-gradient(to bottom,rgba(20,16,11,.72),rgba(20,16,11,.5) 38%,rgba(20,16,11,0))}
+.hero-copy{z-index:2}
+.top.over:not(.is-scrolled) .brand-mark{opacity:.2}
