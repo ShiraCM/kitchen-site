@@ -386,6 +386,9 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 .slide img{width:100%;height:100%;object-fit:cover}
 .slide a::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(26,21,15,.6),rgba(26,21,15,0) 20%),linear-gradient(to top,rgba(26,21,15,.82),rgba(26,21,15,.5) 13%,rgba(26,21,15,0) 30%),radial-gradient(ellipse 62% 78% at 8% 100%,rgba(26,21,15,.86),rgba(26,21,15,.72) 45%,rgba(26,21,15,0))}
 .slide-copy{position:absolute;z-index:1;left:0;right:0;bottom:104px;max-width:var(--max);margin:0 auto;padding:0 40px;display:grid;gap:14px;justify-items:start}
+/* the old words leave before the new ones arrive */
+.slide-copy{opacity:0;transition:opacity .25s ease-out}
+.slide.on .slide-copy{opacity:1;transition:opacity .6s ease-out .5s}
 .slide-copy strong{font:400 clamp(38px,5vw,72px)/1 var(--display);letter-spacing:-.01em}
 .slide-line{text-wrap:balance;font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:34em}
 .slide .btn{margin-top:8px;background:#fff;border-color:#fff;color:#2b261f}
