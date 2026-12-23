@@ -13,11 +13,11 @@ const WALL_T = 12;              // wall thickness drawn outside the room, cm
 const INK = '#2e2b27', NEW_INK = '#4E5A33';
 const STOPS = [0, 4.6, 9.4, 10.0, 11.3];
 const NAMES = ['The original kitchen', 'Our design', '3D model', 'Materials', 'The finished kitchen'];
-const SHORT = ['Original', 'Our design', '3D model', 'Materials', 'Finished'];
+const SHORT = ['Original', 'Our design', '3D model', 'Materials', 'Photo'];
 // a kitchen with a photorealistic rendering gets one more stage before the photo
 const R_STOPS = [0, 4.6, 9.4, 10.0, 10.6, 11.9];
 const R_NAMES = ['The original kitchen', 'Our design', '3D model', 'Materials', 'The rendering', 'The finished kitchen'];
-const R_SHORT = ['Original', 'Our design', '3D model', 'Materials', 'Rendering', 'Finished'];
+const R_SHORT = ['Original', 'Our design', '3D model', 'Materials', 'Rendering', 'Photo'];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
