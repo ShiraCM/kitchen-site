@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=65bbb2a0';
+import { KITCHENS } from './kitchens-data.js?v=0d4f59c5';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -805,6 +805,7 @@ class Viewer {
     this.board = box.querySelector('.kx-board');
     this.photo = box.querySelector('.kx-photo');
     this.render = box.querySelector('.kx-render');
+    this.people = box.querySelector('.kx-people');
     this.stepsBox = box.querySelector('.kx-steps');
     this.descsBox = document.querySelector('.kx-descs');
     this.tagStep = box.querySelector('.k3d-tag-step');
@@ -836,9 +837,12 @@ class Viewer {
     this.photo.classList.toggle('kx-whole', k.photo.fit === 'contain');
     this.tagName.textContent = k.name;
     // stages: five, or six when there is a rendering
-    this.stops = k.render ? R_STOPS : STOPS; this.names = (k.render ? R_NAMES : NAMES).slice(); if (k.originalName) this.names[0] = k.originalName;
+    this.stops = (k.render ? R_STOPS : STOPS).slice(); this.names = (k.render ? R_NAMES : NAMES).slice();
+    // last stage: the same view with the people the kitchen was made for
+    if (k.people) { this.stops.push(this.stops.at(-1) + 1.4); this.names.push('At home'); this.people.src = k.people.src; this.people.alt = k.people.alt; } else { this.people.removeAttribute('src'); this.people.alt = ''; }
+    if (k.originalName) this.names[0] = k.originalName;
     if (k.render) { this.render.src = k.render.src; this.render.alt = k.render.alt; } else this.render.removeAttribute('src');
-    this.sbtns = (k.render ? R_SHORT : SHORT).map((t, i) => {
+    this.sbtns = [...(k.render ? R_SHORT : SHORT), ...(k.people ? ['At home'] : [])].map((t, i) => {
       const b = document.createElement('button'); b.type = 'button';
       const n = document.createElement('span'); n.textContent = i + 1; b.append(n, ' ' + t);
       b.addEventListener('click', () => this.go(i)); return b;
@@ -944,6 +948,8 @@ class Viewer {
     this.render.style.opacity = rOn; this.render.style.visibility = rOn > 0 ? 'visible' : 'hidden';
     this.photo.style.clipPath = r >= 1 ? 'none' : `circle(${ease(r) * 75}% at 50% 55%)`;
     this.photo.style.visibility = r > 0 ? 'visible' : 'hidden';
+    const pIn = this.k.people ? ease(clamp((T - this.stops.at(-2)) / 1.4)) : 0;
+    this.people.style.opacity = pIn; this.people.style.visibility = pIn > 0 ? 'visible' : 'hidden';
     if (!this.model) this.planCanvas.style.opacity = 1 - clamp((T - 9.4) / .6);
   }
   jump(T) { this.time = T; this.target = null; this.frame(T); }

@@ -146,3 +146,35 @@
   }, { threshold: .35 }).observe(box);
   stop(stopped);
 })();
+
+/* Home page: the first paragraph fills in word by word, and the plan follows the list of problems. */
+(function () {
+  var live = document.querySelector('.live'), lede = document.querySelector('.home .intro .lede');
+  if (!live || !lede) return;
+  var steps = [].slice.call(live.querySelectorAll('.live-step')), pic = live.querySelector('.live-pic'), mat = live.querySelector('.kx-mat'), words = [], queued = false;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    words = lede.textContent.trim().split(/\s+/).map(function (w) { var s = document.createElement('span'); s.textContent = w; return s; });
+    lede.textContent = '';
+    words.forEach(function (s, i) { if (i) lede.append(' '); lede.append(s); });
+  }
+  function draw() {
+    queued = false;
+    var h = innerHeight, r = lede.getBoundingClientRect();
+    // starts when the paragraph is a little way up the screen, done when its middle reaches the middle
+    var lit = words.length * (h * .88 - r.top) / (h * .38 + r.height / 2);
+    words.forEach(function (s, i) { s.classList.toggle('dim', i >= lit); });
+    // the step nearest the reading line: mid-screen, or below the plan on phones
+    var p = pic.getBoundingClientRect(), top = innerWidth <= 860 ? Math.max(p.bottom, 0) : 0, line = top + (h - top) * .5, best = 0, near = 1e9;
+    steps.forEach(function (s, i) {
+      var b = s.getBoundingClientRect(), d = line < b.top ? b.top - line : line > b.bottom ? line - b.bottom : 0;
+      if (d < near) { near = d; best = i; }
+    });
+    live.dataset.step = best + 1;
+    if (mat) mat.classList.toggle('on', best === 9);
+    steps.forEach(function (s, i) { s.classList.toggle('now', i === best); });
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  draw();
+})();

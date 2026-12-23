@@ -151,12 +151,7 @@ async function contractorLayer(src, k, clear) {
   await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = reject; img.src = src; });
   const c = document.createElement('canvas'); c.width = 900 * k; c.height = 860 * k;
   const g = c.getContext('2d', { willReadFrequently: clear });
-  const s = 645 / 435;
-  g.setTransform(k, 0, 0, k, 0, 0);
-  g.beginPath(); g.rect(84, 88, 732, 676); g.clip();
-  g.transform(0, s, -s, 0, 128 + 585 * s, 130 - 190 * s);
-  g.drawImage(img, 0, 0);
-  g.clearRect(548, 334, 110, 249);                   // leave out the living-room sofa
+  g.drawImage(img, 0, 0, c.width, c.height);         // traced and already turned to match our plan
   if (clear) {
     g.setTransform(1, 0, 0, 1, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
@@ -483,7 +478,7 @@ part(uppers, (X(U0) + X(U1)) / 2, UB - .012, Z(UD) - .06, uw - .04, .012, .03, m
   // Floor (oak) and the plan drawing on top of it
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 7.6), mat.floor);
 floor.rotation.x = -Math.PI / 2; floor.position.set(2.15, 0, 3.6); floor.receiveShadow = true;
-if (scrolled) {
+if (scrolled && !box.classList.contains('live')) {
   // fade the floor out into the living room, so the model has no hard edge on the page
   const a = document.createElement('canvas'); a.width = 4; a.height = 256;
   const ag = a.getContext('2d'), gr = ag.createLinearGradient(0, 0, 0, 256);
@@ -501,7 +496,7 @@ if (scrolled) {
   const SK = 1.5;                                                    // canvas px per SVG px
   const [sketch, oldPlan] = await Promise.all([
     buildSketch('img/kitchen-plan-clean.svg', scrolled || stepper),
-    contractorLayer('img/kitchen-plan-contractor.png', SK, scrolled || stepper)
+    contractorLayer('img/kitchen-plan-standard.svg', SK, scrolled || stepper)
   ]);
   const eraser = eraserPath();
   const skCanvas = document.createElement('canvas'); skCanvas.width = 900 * SK; skCanvas.height = 860 * SK;
@@ -725,6 +720,8 @@ function scrollRange() {
 // "01" holds the plan, "02" builds the 3D model, "03" opens the rendering.
 const STEP_T = [.6, PRE.draw[0], D, D + 2.6, D + 5.6, D + 8.6, SCROLL_END]; // problem: the contractor’s plan; erased by "how we help"; ours drawn by 01; then 3D, eye level, rendering. One entry per .story-step.
 const steps = [...box.querySelectorAll('.story-step')];
+// The home page gives each step its own moment (data-t).
+if (steps[0]?.dataset.t) STEP_T.splice(0, STEP_T.length, ...steps.map(el => el.dataset.t === 'end' ? SCROLL_END : +el.dataset.t));
 // Phones (owner, Nov 26): the kitchen is its own short scene between the intro and the steps, and plays from
 // start to finish as you scroll through it. Nothing scrolls under it, and the text below reads on its own.
 const sceneTrack = box.querySelector('.story-media'), sceneStage = sceneTrack && sceneTrack.querySelector('.k3d-stage');
@@ -744,7 +741,8 @@ function fromStory() {
   const lineY = stacked ? sr.bottom + (innerHeight - sr.bottom) / 2 : innerHeight / 2;
   const d = steps.map(el => { const r = el.getBoundingClientRect(); return (r.top + r.height / 2) - lineY; });
   let t = STEP_T[STEP_T.length - 1];
-  if (d[0] > 0) t = 0;
+  if (reduce) { let n = 0; d.forEach((v, i) => { if (Math.abs(v) < Math.abs(d[n])) n = i; }); t = STEP_T[n]; }   // no movement: go straight to the stage
+  else if (d[0] > 0) t = 0;
   else for (let k = 1; k < d.length; k++) {
     if (d[k] > 0) { t = lerp(STEP_T[k - 1], STEP_T[k], clamp01(-d[k - 1] / (d[k] - d[k - 1]))); break; }
   }

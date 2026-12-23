@@ -11,6 +11,7 @@ const D5 = (k) => [
   k.s3,
   ...(k.sR ? [k.sR] : []),
   k.s4,
+  ...(k.sP ? [k.sP] : []),
 ];
 
 // the rounded end of the Bucharim bar, clockwise from its square top-right corner
@@ -95,14 +96,16 @@ export const KITCHENS = [
       { label: 'Pendant', src: 'img/pendant-showroom.jpg', iw: 960, ih: 1280, x: 320, y: 600, w: 160, h: 320 },
       { label: 'Steel hood', src: 'img/kitchen-waterfall-front.jpg', iw: 960, ih: 1280, x: 310, y: 110, w: 250, h: 280 },
     ],
+    people: { src: 'img/kitchen-grandparents.jpg', w: 1102, h: 896, alt: 'The same kitchen with people in it: a grandfather at the granite bar with an open volume of Talmud, looking up at a grandmother who laughs as she carries a pot to the cooktop.' },
     render: { src: 'img/kitchen-waterfall-render.jpg', w: 1121, h: 944, alt: 'A photo-realistic rendering of the kitchen: the granite bar wrapping down at the end of the peninsula, the domino and sink in the white counter, the steel hood, oak wall cabinets with an open shelf, the dishwasher, the oven and two black pendants with wood tops.' },
     dots: [['#6f6e5e', 'Granite'], ['#f5f5f3', 'White'], ['#d9bc9c', 'Oak'], ['#b8babb', 'Steel'], ['#b2afa9', 'Gray tile']],
     text: D5({
       s0: 'The original kitchen: one L of cabinets, two sinks side by side, the cooktop on the side wall and a space left for the fridge.',
-      s1: 'This kitchen was designed for a couple: she cooks, and he sits at the bar to keep her company. We added a peninsula between the kitchen and the living room: a 50 cm sink and a two-burner domino on the kitchen side, and a raised granite bar on the living-room side that wraps down to the floor at the end. There’s a steel hood over the back-wall cooktop. On the side wall are the sink, the dishwasher, a tall oven unit and the fridge between panels, with oak wall cabinets up to the ceiling and an open shelf. Across the room sits a coffee station with oak lift-up doors, with a coat closet and a pantry built in behind it.',
+      s1: 'This kitchen was designed for grandparents, with a bar where he can sit while she cooks. We added a peninsula between the kitchen and the living room: a 50 cm sink and a two-burner domino on the kitchen side, and a raised granite bar on the living-room side that wraps down to the floor at the end. There’s a steel hood over the back-wall cooktop. On the side wall are the sink, the dishwasher, a tall oven unit and the fridge between panels, with oak wall cabinets up to the ceiling and an open shelf. Across the room sits a coffee station with oak lift-up doors, with a coat closet and a pantry built in behind it.',
       s3: 'The materials, seen together before anything is ordered: the granite for the bar, a white counter and cabinet front, long steel handles, light oak for the wall cabinets, a steel tap, the gray floor tile and the black pendant with a wood top.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, so you can see how the kitchen will look before anything is built.',
       s4: 'The finished kitchen. The granite bar sits above the white counter and wraps down to the floor at the end of the peninsula.',
+      sP: 'She putters in the kitchen, and he kibitzes with her between pages of Talmud. There’s room to entertain the grandchildren, too. The kitchen is real; the people in this picture are imagined.',
     }),
   },
   {
