@@ -278,6 +278,7 @@ export const KITCHENS = [
     // the window and back walls, the sinks and the cooktop are read from the finished photos (an earlier plan had the cooktop on the island).
     // Dishwasher, island shelves, stools and back-wall doors measured from the owner's photo with the stools (Dec 23).
     id: 'blue-island', name: 'Kitchen in Kiryat Sefer, Modiin Illit', originalName: 'The original space', pad: 120, marginY: 128, beforeD: 420, sideDimLater: true, dimLeft: true, columns: [[185, 0, 20, 21], [185, 210, 20, 41]],
+    people: { src: 'img/kitchen-blue-island-family.jpg', w: 1171, h: 864, alt: 'The same kitchen with five people cooking and baking at once: one stirs a pot at the cooktop, one works at the back counter, a woman in a headscarf rolls out dough on the island, one decorates cookies on a stool, and one takes a tray of cookies out of the oven.' },
     photo: { src: 'img/kitchen-blue-island-finished.jpg', w: 1171, h: 864, fit: 'contain', alt: 'The finished kitchen: a gray-blue and oak island with a sink, open shelves with baskets and two wooden stools, built around a pillar clad in small gray stones, with white framed cabinets, a cooktop by the window, and a steel fridge between two black ovens.' },
     room: { w: 428, d: 290, h: 240 },
     walls: ['n', { side: 'w', from: -12, to: 290 }, { side: 'e', from: -12, to: 291 },
@@ -363,6 +364,7 @@ export const KITCHENS = [
       s3: 'The materials: gray-blue framed doors and oak for the island, white framed doors with brass handles for the rest, pale stone with gray veins for the counters and the backsplash, small split-face stones on the pillar, and large gray floor tiles.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the island built around the pillar, with the cooktop by the window and the fridge between the two ovens.',
       s4: 'The finished kitchen, seen from the living room side.',
+      sP: 'Teenagers crowd into this kitchen alongside their mother, trading jokes, sharing recipes, and bringing big appetites. Separate zones give everyone room to work side by side without bumping elbows. The island and right oven hold dairy, while the wraparound counter and left oven stay meat, keeping busy afternoons foolproof.',
     }),
   },
   {
