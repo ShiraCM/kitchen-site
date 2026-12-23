@@ -49,7 +49,7 @@
     var v = new FormData(form);
     var name = String(v.get('name') || '').trim(), email = String(v.get('email') || '').trim(), details = String(v.get('details') || '').trim();
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !details) {
-      status.textContent = 'Please add your name, your email and a few words about your kitchen.';
+      status.textContent = 'Please enter your name, your email and a brief note about your kitchen.';
       (!name ? form.name : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? form.email : form.details).focus();
       return;
     }
