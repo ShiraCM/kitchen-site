@@ -1,5 +1,5 @@
 /* Kitchen, plan to model to rendering.
-   The cabinet maker's plan (img/kitchen-plan-clean.svg) lies flat on the floor,
+   The cabinet maker's plan (img/kitchen-plan-four-chairs.svg) lies flat on the floor,
    the walls and cabinets rise out of it, the camera comes down to eye level,
    and the scene dissolves into the photorealistic rendering.
    All geometry comes from the plan: 1.5 SVG px = 1 cm, interior corner at (128,130).
@@ -281,7 +281,7 @@ async function init(box) {
   let wrapped = false;                                    // true after the first loop, so the rendering fades back into the plan
   // Camera poses: straight down on the plan, then the rendering's eye-level view.
   const TOP = { pos: new THREE.Vector3(2.15, 9.4, 2.0), look: new THREE.Vector3(2.15, 0, 2.0), fov: 34 };
-  const EYE = { pos: new THREE.Vector3(1.95, 1.05, 5.9), look: new THREE.Vector3(1.95, 0.9, 0), fov: 40 };
+  const EYE = { pos: new THREE.Vector3(2.15, 1.62, 7.0), look: new THREE.Vector3(2.15, 0.85, 1.2), fov: 40 };   // back and up, so all four stools show
   const stageEl = box.querySelector('.k3d-view') || box.querySelector('.k3d-stage');   // the area the kitchen is drawn in
   let photo = box.querySelector('.k3d-photo');
   const buttons = box.querySelectorAll('.k3d-steps button');
@@ -423,9 +423,10 @@ part(uppers, (X(U0) + X(U1)) / 2, UB - .012, Z(UD) - .06, uw - .04, .012, .03, m
   for (const dz of [-.04, .04]) part(tall, X(682) - .03, 1.2, Z(513) + dz, .02, .7, .02, mat.steel);   // fridge handles
   part(tall, X(682) - .009, .62, Z(513), .004, .006, .9, mat.groove);                                  // freezer drawer line                         // fridge doors
 
-  // Island (order 2): cabinets, fold-out table slot, seating end with a waterfall
+  // Island (order 2): drawers, then seating for four with a waterfall end
   const island = group(2);
-  block(island, 381, 379, 519, 669, 0, BASE, mat.cab);
+  block(island, 381, 379, 519, 499, 0, BASE, mat.cab);
+  block(island, 423, 499, 477, 669, 0, BASE, mat.cab);                    // narrow under the seating: knee room on both sides
   block(island, 381, 379, 519, 674, BASE, TOP_, mat.stone, false);
   block(island, 381, 669, 519, 674, 0, BASE, mat.stone, false);
 
@@ -439,11 +440,11 @@ part(uppers, (X(U0) + X(U1)) / 2, UB - .012, Z(UD) - .06, uw - .04, .012, .03, m
   for (const z of [178, 274, 470, 614]) part(tall, X(682) - .012, 1.05, Z(z), .016, .5, .016, mat.brass);                  // tall units
 
   // Stools (order 4), as in the rendering: a cream shell seat, low at the front and rising at the
-  // back, on a thin dark sled frame, one each side of the island.
+  // back, on a thin dark sled frame, two each side of the island.
   const stools = group(4);
-  for (const px of [356, 544]) {                                        // where the plan puts them: the island's seating end
+  for (const [px, pz] of [[370, 542], [530, 542], [370, 627], [530, 627]]) {                                        // where the plan puts them: the island's seating end
     const s = new THREE.Group();
-    s.position.set(X(px), 0, Z(627));
+    s.position.set(X(px), 0, Z(pz));
     const shell = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.stool);
     shell.scale.set(.21, .085, .2); shell.position.y = .72;                              // a shallow bowl
     const rim = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 10, 40), mat.stool);
@@ -487,7 +488,7 @@ if (scrolled && !box.classList.contains('live')) {
   mat.floor.alphaMap = new THREE.CanvasTexture(a);
 }
   scene.add(floor);
-  const planMat = new THREE.MeshBasicMaterial({ map: await planTexture('img/kitchen-plan-clean.svg', scrolled || stepper), transparent: true, toneMapped: false });
+  const planMat = new THREE.MeshBasicMaterial({ map: await planTexture('img/kitchen-plan-four-chairs.svg', scrolled || stepper), transparent: true, toneMapped: false });
   const plan = new THREE.Mesh(new THREE.PlaneGeometry(6, 860 / 150), planMat);
   plan.rotation.x = -Math.PI / 2; plan.position.set(X(450), .003, Z(430));
   scene.add(plan);
@@ -495,8 +496,8 @@ if (scrolled && !box.classList.contains('live')) {
   // The hand-drawn opening lives on its own canvas, laid exactly over the finished plan.
   const SK = 1.5;                                                    // canvas px per SVG px
   const [sketch, oldPlan] = await Promise.all([
-    buildSketch('img/kitchen-plan-clean.svg', scrolled || stepper),
-    contractorLayer('img/kitchen-plan-standard.svg', SK, scrolled || stepper)
+    buildSketch('img/kitchen-plan-four-chairs.svg', scrolled || stepper),
+    contractorLayer('img/kitchen-plan-before-four.svg', SK, scrolled || stepper)
   ]);
   const eraser = eraserPath();
   const skCanvas = document.createElement('canvas'); skCanvas.width = 900 * SK; skCanvas.height = 860 * SK;
@@ -513,7 +514,7 @@ let tagStep = -1;
 
 // The rendering is drawn on a canvas: bare counters first, then the accessories pop on.
 let styled = null, styleLast = -1;
-if (full || story || stepper) {
+if ((full || story || stepper) && box.dataset.styled !== undefined) {   // needs a bare + styled pair of the same rendering
   styled = await styledPhoto('img/kitchen-render-bare.webp', 'img/kitchen-render-styled.webp').catch(e => { console.warn('kitchen styling:', e); return null; });
   if (styled) {
     const pc = document.createElement('canvas'); pc.width = styled.W; pc.height = styled.H;
