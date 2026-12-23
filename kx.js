@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=6d6d5199';
+import { KITCHENS } from './kitchens-data.js?v=c95a4f0a';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -101,7 +101,7 @@ function designStrokes(it) {
     case 'stool': s.push({ pts: rrectPts(x, y, w, d, Math.min(w, d) * .3), fillC: APPL }); break;
     case 'chair': s.push({ pts: rrectPts(x, y, w, d, 5), fillC: APPL }); break;
     case 'pendant': s.push({ pts: circlePts(x, y, 12, 18), dash: true, thin: true }); break;
-    case 'seam': s.push({ pts: it.pts }); break; // a line between two cabinets under one counter, plan only
+    case 'seam': s.push({ pts: it.pts, dash: it.dash, thin: it.dash }); break; // a line between two cabinets under one counter, plan only
     case 'label': s.push({ text: it.text, at: [x, y], size: 7, maxW: it.maxW, bg: it.bg && CAB }); break; // plan only
     default: s.push({ pts: rectPts(x, y, w, d) });
   }
@@ -528,6 +528,14 @@ class Model {
       else { this.box(x, y, 90, x + w, y + d, 90.3, m.steel); this.box(x + 2, y + 2, 90.3, x + w - 2, y + d - 2, 90.5, m.darkSteel); }
       // tap at the back edge (it.tap: which side is back)
       const back = it.tap || 'n'; const cx = x + w / 2, cy = y + d / 2;
+      if (it.tapAt) {
+        // tap standing at a corner, its spout turned toward the middle of the sink
+        const [ax, ay] = it.tapAt, an = Math.atan2(cy - ay, cx - ax), L = 23;
+        this.cyl(ax, ay, 90, 122, 1.4, m.steel, this.cur);
+        const sp = this.box(-L / 2, -1, 120, L / 2, 1, 122.5, m.steel);
+        sp.rotation.y = -an; sp.position.set((ax + Math.cos(an) * (L / 2 - 1)) * S, sp.position.y, (ay + Math.sin(an) * (L / 2 - 1)) * S);
+        return;
+      }
       const tx = back === 'e' ? x + w + 4 : back === 'w' ? x - 4 : cx, ty = back === 'n' ? y - 4 : back === 's' ? y + d + 4 : cy;
       this.cyl(tx, ty, 90, 122, 1.4, m.steel, this.cur);
       const spout = this.box(Math.min(tx, cx) - 1, Math.min(ty, cy) - 1, 120, Math.max(tx, cx) + 1, Math.max(ty, cy) + 1, 122.5, m.steel);
