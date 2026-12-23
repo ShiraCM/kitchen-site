@@ -1019,6 +1019,19 @@ if (box) {
   // testing: kitchens.html?t=7.5#peninsula shows that moment
   const qt = new URLSearchParams(location.search).get('t');
   if (qt != null) { const T = +qt; viewer.mark(Math.max(0, viewer.stops.filter(s => s <= T).length - 1)); viewer.jump(T); setTimeout(() => viewer.frame(T), 300); }
+  // from the stories page: kitchens.html?stage=story#peninsula opens on the last stage
+  if (new URLSearchParams(location.search).get('stage') === 'story') {
+    const T = viewer.stops.at(-1);
+    viewer.mark(viewer.stops.length - 1); viewer.jump(T); setTimeout(() => viewer.frame(T), 300);
+    const top = () => scrollTo({ top: box.getBoundingClientRect().top + scrollY - (innerWidth > 860 ? 94 : 84), behavior: 'instant' });
+    // keep the picture in place while the page settles, until the visitor does something
+    top();
+    const ro = new ResizeObserver(top); ro.observe(document.body);
+    let done = false;
+    const stop = () => { done = true; ro.disconnect(); };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(e => addEventListener(e, stop, { once: true, passive: true }));
+    setTimeout(() => { if (!done) top(); stop(); }, 1500);
+  }
   box.classList.add('k3d-live');
   window.__kx = viewer;
 }
