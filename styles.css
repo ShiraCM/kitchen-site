@@ -397,7 +397,7 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 .slide a:focus-visible{outline:3px solid #fff;outline-offset:-8px}
 .show-top{position:absolute;z-index:2;top:28px;left:0;right:0;pointer-events:none}
 .show-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.home .show-top h2{font-size:clamp(28px,2.6vw,38px)}
+.home .show-top h1{font-size:clamp(28px,2.6vw,38px)}
 .show-top .textlink{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;white-space:nowrap}
 .show-bar{position:absolute;z-index:2;left:0;right:0;bottom:22px}
 .show-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px}
@@ -421,3 +421,5 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
   .show-tabs button::before{content:"";height:2px;background:rgba(255,255,255,.45)}
   .show-tabs button[aria-current]::before{background:#fff}
 }
+.intro .btn{margin-top:30px}
+nav.links a[aria-current]{text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}
