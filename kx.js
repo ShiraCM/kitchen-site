@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=5b7c1f3a';
+import { KITCHENS } from './kitchens-data.js?v=49999d1e';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm

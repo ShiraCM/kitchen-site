@@ -313,3 +313,11 @@ footer a{display:inline-block;padding:13px 0;margin:-13px 0}
 @media (max-width:860px){.ba-home{grid-template-columns:minmax(0,1fr)}}
 .ba-side p:last-child{margin:0}.ba-side .textlink{display:inline-block;padding:11px 0}
 .gallery-lede{margin-bottom:28px}
+
+/* your people, or ours */
+.who{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);max-width:980px}
+.who>div{border-top:1px solid var(--ink);padding-top:20px}
+.who h3{font-size:clamp(26px,2.6vw,34px)}
+.who p{margin-top:12px;max-width:44ch}
+.who-note{margin-top:clamp(32px,4vw,52px);font-family:var(--display);font-style:italic;font-size:clamp(24px,2.4vw,32px);line-height:1.25;color:var(--olive)}
+@media (max-width:700px){.who{grid-template-columns:minmax(0,1fr)}}
