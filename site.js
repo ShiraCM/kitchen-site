@@ -93,11 +93,23 @@
     now = (n + slides.length) % slides.length;
     slides.forEach(function (s, i) { s.classList.toggle('on', i === now); });
     tabs.forEach(function (t, i) { if (i === now) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    load();
     wait();
   }
   function wait() {
     clearTimeout(timer);
-    if (!stopped && seen && !held) timer = setTimeout(function () { show(now + 1); }, 7000);
+    if (!stopped && seen && !held) timer = setTimeout(advance, 7000);
+  }
+  // on a slow connection, stay on this kitchen until the next picture has arrived
+  function advance() {
+    if (pic(now + 1).complete) show(now + 1); else timer = setTimeout(advance, 400);
+  }
+  function pic(n) { return slides[(n + slides.length) % slides.length].querySelector('img'); }
+  // fetch the picture on screen first, then the next one, so they don't compete
+  function load() {
+    var a = pic(now), b = pic(now + 1);
+    a.loading = 'eager';
+    if (a.complete) b.loading = 'eager'; else a.addEventListener('load', function () { b.loading = 'eager'; }, { once: true });
   }
   function stop(v) {
     stopped = v;
@@ -129,7 +141,7 @@
 
   new IntersectionObserver(function (es) {
     seen = es[es.length - 1].isIntersecting;
-    if (seen) box.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; });
+    if (seen) load();
     wait();
   }, { threshold: .35 }).observe(box);
   stop(stopped);
