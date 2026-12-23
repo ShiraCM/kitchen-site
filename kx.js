@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=149ff282';
+import { KITCHENS } from './kitchens-data.js?v=2f175dae';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -99,6 +99,7 @@ function designStrokes(it) {
     case 'range': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); for (const [a, b] of [[.3, .22], [.7, .22], [.3, .78], [.7, .78], ...(it.d > 80 ? [[.5, .5]] : [])]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13), thin: true }); break;
     case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('DW', 7, it.at); break;
     case 'oven': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('OVEN'); break;
+    case 'cart': s.push({ pts: rectPts(x, y, w, d), dash: true, thin: true }); label('CART'); break;
     case 'sink': s.push({ pts: rrectPts(x, y, w, d, it.r || 6), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'sinkround': s.push({ pts: circlePts(x + w / 2, y + d / 2, w / 2), fillC: APPL }, { pts: circlePts(x + w / 2, y + d / 2, 2.5, 12), thin: true }); break;
     case 'cook': s.push({ pts: rrectPts(x, y, w, d, 3), fillC: APPL }); for (const [a, b] of burnersOf(it)) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * (it.burners === 2 ? .26 : .14)), thin: true }); break;
@@ -116,7 +117,7 @@ function designStrokes(it) {
 }
 const lenOf = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
 function planOf(items, design) {
-  const order = ['terrace', 'block', 'base', 'counter', 'seam', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant', 'label'];
+  const order = ['terrace', 'block', 'base', 'counter', 'seam', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'cart', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant', 'label'];
   const at = it => it.tuck ? order.indexOf('counter') - .5 : order.indexOf(it.t); // tuck: chairs pushed in under the counter
   const list = items.filter(it => it.plan !== false).slice().sort((a, b) => at(a) - at(b));
   const strokes = list.flatMap(design ? designStrokes : strokesFor).map(s => ({ ...s, len: s.pts ? Math.max(1, lenOf(s.pts)) : 12 }));
@@ -591,7 +592,7 @@ class Model {
     for (const wl of k.walls) {
       if (wl.only2d) continue;
       const side = wl.side || wl, r = wallRect(wl, W, D), wins = (k.windows || []).filter(n => n.wall === side).sort((a, b) => a.from - b.from), horiz = side === 'n' || side === 's';
-      if (wl.gap) { this.box(r.x, r.y, 0, r.x + r.w, r.y + r.d, wl.gap[0], m.wall); this.box(r.x, r.y, wl.gap[1], r.x + r.w, r.y + r.d, H, m.wall); continue; }
+      if (wl.gap) { this.box(r.x, r.y, 0, r.x + r.w, r.y + r.d, wl.gap[0], m.wall); if (wl.gap[1] < H) this.box(r.x, r.y, wl.gap[1], r.x + r.w, r.y + r.d, H, m.wall); continue; }
       let pos = horiz ? r.x : r.y; const end = horiz ? r.x + r.w : r.y + r.d;
       const seg = (a, b, z0, z1) => horiz ? this.box(a, r.y, z0, b, r.y + r.d, z1, m.wall) : this.box(r.x, a, z0, r.x + r.w, b, z1, m.wall);
       for (const n of wins) {
@@ -687,6 +688,14 @@ class Model {
         top.rotation.x = -Math.PI / 2; top.position.y = 86 * S; top.castShadow = top.receiveShadow = true; this.cur.add(top);
       }
       else if (it.t === 'counter' && !it.only2d) { this.group(.3); this.box(it.x, it.y, 86, it.x + it.w, it.y + it.d, 90, m.counter); }
+      else if (it.t === 'cart') {
+        // a cart on wheels under the counter: two drawers with round knobs
+        this.group(.35); const { x, y, w, d } = it, L = this.runLen(it), h = it.h || 78, mid = 11 + (h - 14) * .52;
+        this.box(x, y, 10, x + w, y + d, h - 2.5, m.front); this.box(x - .5, y - .5, h - 2.5, x + w + 2, y + d + .5, h, m.front);
+        this.frontRect(it, .6, L - .6, 11, mid - .4, m.front); this.frontRect(it, .6, L - .6, mid + .4, h - 3.2, m.front);
+        for (const z of [(11 + mid) / 2, (mid + h - 3) / 2]) for (const u of [.25, .75]) this.frontRect(it, L * u - 1.5, L * u + 1.5, z - 1.5, z + 1.5, m.handle, 4.6);
+        for (const a of [6, w - 6]) for (const b of [7, d - 7]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(4 * S, 4 * S, 2.6 * S, 20), m.black); wh.rotation.x = Math.PI / 2; wh.position.set((x + a) * S, 4 * S, (y + b) * S); this.cur.add(wh); this.box(x + a - 1.2, y + b - 2, 6, x + a + 1.2, y + b + 2, 10, m.darkSteel); }
+      }
       else if (it.t === 'panel') { this.group(.15); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, it.h || 90, it.mat ? m[it.mat] : m.front); }
       else if (it.t === 'block') { this.group(0); this.box(it.x, it.y, 0, it.x + it.w, it.y + it.d, H, m.wall); }
       else if (it.t === 'pillar' && it.chip) {
@@ -834,6 +843,8 @@ class Viewer {
     this.model = this.gl ? new Model(k, this.renderer) : null;
     this.photo.src = k.photo.src; this.photo.alt = k.photo.alt;
     this.photo.style.objectPosition = k.photo.pos || '50% 50%';
+    // a wide people picture shares the rendering's view: where they are trimmed, keep the floor, not the top cabinets
+    this.people.style.objectPosition = this.render.style.objectPosition = k.people && k.people.wide ? '50% 92%' : '50% 50%';
     this.photo.classList.toggle('kx-whole', k.photo.fit === 'contain'); this.fill();
     this.tagName.textContent = k.name;
     // stages: five, or six when there is a rendering
@@ -956,7 +967,11 @@ class Viewer {
     this.render.style.opacity = rOn; this.render.style.visibility = rOn > 0 ? 'visible' : 'hidden';
     this.photo.style.clipPath = r >= 1 ? 'none' : `circle(${ease(r) * 75}% at 50% 55%)`;
     this.photo.style.visibility = r > 0 ? 'visible' : 'hidden';
-    const pIn = this.k.people ? ease(clamp((T - this.stops.at(-2)) / 1.4)) : 0;
+    // wide: the people picture has the rendering's view, so the photo gives way to the empty room first, then the family appears
+    const pT = this.k.people ? clamp((T - this.stops.at(-2)) / 1.4) : 0, wide = this.k.people && this.k.people.wide;
+    const pIn = wide ? ease(clamp((pT - .4) / .6)) : ease(pT);
+    this.photo.style.opacity = wide ? 1 - ease(clamp(pT / .45)) : 1;
+    if (wide && pT > 0) { this.render.style.opacity = 1; this.render.style.visibility = 'visible'; }
     this.people.style.opacity = pIn; this.people.style.visibility = pIn > 0 ? 'visible' : 'hidden';
     if (!this.model) this.planCanvas.style.opacity = 1 - clamp((T - 9.4) / .6);
   }

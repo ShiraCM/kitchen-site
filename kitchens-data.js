@@ -195,7 +195,7 @@ export const KITCHENS = [
     id: 'two-sinks', name: 'Kitchen in Ramat Shlomo, Jerusalem',
     photo: { src: 'img/kitchen-two-sinks-finished.jpg', w: 1371, h: 736, fit: 'contain', alt: 'The finished kitchen: two square steel sinks with rounded corners on a black granite counter, cream cabinets with steel handles, and a row of gray glass lift-up doors with cream cabinets above.' },
     room: { w: 345, d: 332, h: 260 },
-    walls: ['n', 'e', 's', { side: 'w', from: -12, to: 30 }, { rect: [-12, 30, 12, 126], gap: [86, 140] }, { side: 'w', from: 242 }],
+    walls: ['n', 'e', 's', { side: 'w', from: -12, to: 30 }, { rect: [-12, 30, 12, 126], gap: [86, 260] }, { side: 'w', from: 242 }],
     wallsBefore: ['n', 'e', { rect: [-12, 332, 113, 12] }, { rect: [188, 332, 169, 12] }, { side: 'w', from: -12, to: 156 }, { side: 'w', from: 242 }],
     windows: [{ wall: 'e', from: 62, to: 187, sill: 118, head: 205, split: true }, { wall: 's', from: 131, to: 188, sill: 86, head: 190, open: true }],
     colors: { front: '#EFEBE1', counter: '#1f2023', counterTex: 'speckle', vein: '#5a5650', vein2: '#8d8a85', counterRough: .2, upperGlass: '#8f9398', upper2: '#efebe1', floor: '#d9d4cc', floorTex: 'tile', handle: '#a3a5a6', backsplash: 'band', bandZ: [112, 118], stool: '#26241f', stoolLeg: '#26241f' },
@@ -218,7 +218,10 @@ export const KITCHENS = [
       { t: 'sink', x: 58, y: 9, w: 40, d: 42, r: 11, tap: 'n' },
       { t: 'sink', x: 181, y: 9, w: 48, d: 42, r: 11, tap: 'n' },
       // bar side: a 94 drawer unit where the wall was, the counter runs out over the half wall as a straight bar with rounded corners (owner, Dec 23)
-      { t: 'base', x: 0, y: 60, w: 55, d: 96, f: 'e', noTop: true, n: 1, style: 'drawers' },
+      // under the bar side: a cart on wheels that pulls out for challah baking (owner, Dec 23); its size is assumed
+      { t: 'base', x: 0, y: 60, w: 55, d: 96, f: 'e', only2d: true },
+      { t: 'cart', x: 2, y: 63, w: 50, d: 87, f: 'e', h: 78 },
+      { t: 'panel', x: 0, y: 153, w: 55, d: 3, h: 86, plan: false },
       { t: 'counter', x: -34, y: 30, w: 34, d: 128, only2d: true, pts: [[0, 158], ...BAR_RS, [0, 30], [0, 158]] },
       { t: 'stool', x: -60, y: 50, w: 32, d: 32, h: 62 },
       { t: 'stool', x: -60, y: 104, w: 32, d: 32, h: 62 },
@@ -237,22 +240,20 @@ export const KITCHENS = [
       { t: 'upper', x: 0, y: 272, w: 90, d: 60, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
       { t: 'slab', plan: false, pts: [[0, 0], [345, 0], [345, 104], [283, 104], [283, 62], [57, 62], [57, 158], ...BAR_RS, [0, 30]] },
       { t: 'slab', plan: false, pts: [[283, 200], [345, 200], [345, 332], [130, 332], [130, 270], [283, 270]] },
-      // wall cabinets, read from the finished photo (owner, Dec 23): the gray glass lift-ups run round the corner and meet
-      // there, with cream doors above to the ceiling; no tall corner doors (those were in the 11 May 2014 drawings only)
+      // wall cabinets: one straight run on the sink wall, wall to wall; none over the bar (owner, Dec 23: removed, they did not like the look)
       { t: 'under', x: 0, y: 0, w: 345, d: 30 }, // drawn as one dashed line on the plan
-      { t: 'upper', x: 0, y: 0, w: 31.8, d: 31.8, f: 's', z0: 140, z1: 260, noFronts: true, plan: false },
-      { t: 'upper', x: 32, y: 0, w: 313, d: 30, f: 's', mat: 'glass', z0: 140, z1: 190, n: 3, plan: false },
-      { t: 'upper', x: 32, y: 0, w: 313, d: 30, f: 's', mat: 'upper2', z0: 190, z1: 260, n: 6, plan: false },
-      { t: 'upper', x: 0, y: 32, w: 30, d: 122, f: 'e', mat: 'glass', z0: 140, z1: 190, n: 1 },
-      { t: 'upper', x: 0, y: 32, w: 30, d: 122, f: 'e', mat: 'upper2', z0: 190, z1: 260, n: 3, plan: false },
+      { t: 'upper', x: 0, y: 0, w: 345, d: 30, f: 's', mat: 'glass', z0: 140, z1: 190, n: 3, plan: false },
+      { t: 'upper', x: 0, y: 0, w: 345, d: 30, f: 's', mat: 'upper2', z0: 190, z1: 260, n: 6, plan: false },
       { t: 'upper', x: 315, y: 202, w: 30, d: 70, f: 'w', z0: 140, z1: 190, n: 1, plan: false },
       { t: 'upper', x: 315, y: 202, w: 30, d: 70, f: 'w', z0: 190, z1: 260, n: 2, plan: false },
       { t: 'upper', x: 285, y: 272, w: 60, d: 60, f: 'n', z0: 140, z1: 260, n: 1 },
       { t: 'upper', x: 188, y: 302, w: 97, d: 30, f: 'n', z0: 140, z1: 190, n: 1 },
       { t: 'upper', x: 188, y: 302, w: 97, d: 30, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
     ],
-    eye: { pos: [172, 268, 150], look: [176, 0, 112], fov: 68 },
-    render: { src: 'img/kitchen-two-sinks-render.jpg', w: 1152, h: 864, alt: 'A photo-realistic rendering of the design: two square steel sinks with rounded corners in a black granite counter, cream cabinets, gray glass lift-up doors that meet at the corner, white tile with one silver band, and a burgundy range on the right, with olive branches in a vase, a wooden board, a bowl of pomegranates and a burgundy jar of wooden spoons on the counter.' },
+    eye: { pos: [225, 268, 165], look: [96, 20, 74], fov: 80 },
+    // wide: this picture has the rendering's view, not the finished photo's
+    people: { src: 'img/kitchen-two-sinks-family-bar.jpg', w: 1056, h: 939, wide: true, alt: 'The kitchen on a busy afternoon: a mother in a headscarf with a baby on her hip and a small girl holding her skirt, a boy and a girl at the bar outside the kitchen building with magnetic tiles, another boy running across the floor, and a cart pulled out from under the bar with challah dough on it.' },
+    render: { src: 'img/kitchen-two-sinks-wide-render.jpg', w: 1056, h: 939, alt: 'A photo-realistic rendering of the design: a black granite counter with two square steel sinks, cream cabinets with a row of gray glass doors, white tile with one silver band, an open bar on the left with a cream cart on wheels under it, and a burgundy range on the right.' },
     boardImage: { src: 'img/kitchen-two-sinks-board.jpg', w: 1152, h: 864, alt: 'The materials laid out together: a slab of black speckled granite, white glossy tile with a textured silver band, a cream cabinet front, a gray glass door with a slim metal edge, a steel bar handle and a curved steel tap.' },
     board: [
       { label: 'Gray glass', x: 540, y: 85, w: 430, h: 215 },
@@ -264,10 +265,11 @@ export const KITCHENS = [
     dots: [['#262827', 'Black granite'], ['#ece4d6', 'Cream'], ['#838887', 'Gray glass'], ['#f4f4f3', 'White tile'], ['#a29c94', 'Steel']],
     text: D5({
       s0: 'The original kitchen, drawn from the building plan: one counter with two sinks along the back wall, the stove standing alone under the window, the fridge in the corner, and a wide opening to the entrance.',
-      s1: 'We ran the counter around the room. Both sinks stay on the back wall, each with its own counter space. The wall beside them opens above the counter, with drawers on the kitchen side and a bar with two seats on the other. The range stands under the window with a second oven beside it, and part of the opening to the entrance is closed for the fridge and a tall cabinet. The wall cabinets reach the ceiling, with gray glass lift-up doors in the lower row that meet at the corner.',
+      s1: 'We ran the counter around the room. Both sinks stay on the back wall, each with its own counter space. The wall beside them is open above the counter, with a bar and two seats on the far side. Under the counter there, a cart on wheels pulls out for baking challah and tucks back in. The range stands under the window with a second oven beside it, and part of the opening to the entrance is closed for the fridge and a tall cabinet. The wall cabinets reach the ceiling, with gray glass lift-up doors in the lower row.',
       s3: 'The materials: black speckled granite, cream cabinet fronts, gray glass for the lift-up doors, white tile with a textured silver band, and steel handles and taps.',
-      sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the sink wall in daylight, with the bar on the left and the range on the right.',
+      sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the open floor, with the bar and the cart under it on the left and the range on the right.',
       s4: 'The finished kitchen, with both sinks on one run and the gray glass doors above them.',
+      sP: 'She is almost always right in the middle of things—cooking, baking, and fielding children who run in and out all day across the open floor. The bar keeps the players close without putting them underfoot, and a wheeled cart hides underneath until challah calls for it. It is a small kitchen, and it works hard for them.',
     }),
   },
   {
