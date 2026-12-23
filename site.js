@@ -78,3 +78,59 @@
       .then(function () { send.disabled = false; });
   });
 })();
+
+/* Selected kitchens on the home page: one per screen, changing every 7 seconds while it is in view.
+   It waits while the mouse or the keyboard is on it, and stops for good once the visitor takes over. */
+(function () {
+  var box = document.querySelector('.show');
+  if (!box) return;
+  var slides = [].slice.call(box.querySelectorAll('.slide')), tabs = [].slice.call(box.querySelectorAll('.show-tabs button'));
+  var play = box.querySelector('.show-play'), now = 0, timer = 0, seen = false, held = false;
+  var stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.querySelector('.show-bar').hidden = false;
+
+  function show(n) {
+    now = (n + slides.length) % slides.length;
+    slides.forEach(function (s, i) { s.classList.toggle('on', i === now); });
+    tabs.forEach(function (t, i) { if (i === now) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+    wait();
+  }
+  function wait() {
+    clearTimeout(timer);
+    if (!stopped && seen && !held) timer = setTimeout(function () { show(now + 1); }, 7000);
+  }
+  function stop(v) {
+    stopped = v;
+    box.classList.toggle('stopped', v);
+    play.setAttribute('aria-label', v ? 'Play the slideshow' : 'Pause the slideshow');
+    wait();
+  }
+  function go(n) { stop(true); show(n); }
+
+  tabs.forEach(function (t, i) { t.addEventListener('click', function () { go(i); }); });
+  box.querySelector('.show-prev').addEventListener('click', function () { go(now - 1); });
+  box.querySelector('.show-next').addEventListener('click', function () { go(now + 1); });
+  play.addEventListener('click', function () { stop(!stopped); });
+  box.addEventListener('focusin', function (e) { held = e.target.matches(':focus-visible'); wait(); });
+  box.addEventListener('focusout', function () { held = false; wait(); });
+  box.querySelectorAll('.slide-copy, .show-bar').forEach(function (el) {
+    el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { held = true; wait(); } });
+    el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { held = false; wait(); } });
+  });
+
+  // swipe on phones
+  var x0 = null, y0 = 0;
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) go(now + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  new IntersectionObserver(function (es) {
+    seen = es[es.length - 1].isIntersecting;
+    if (seen) box.querySelectorAll('img').forEach(function (i) { i.loading = 'eager'; });
+    wait();
+  }, { threshold: .35 }).observe(box);
+  stop(stopped);
+})();
