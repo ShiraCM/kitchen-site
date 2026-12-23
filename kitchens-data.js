@@ -373,7 +373,8 @@ export const KITCHENS = [
     // There was no kitchen here before: it was the dining area, with a strip of roof terrace behind its outer wall. The
     // pillar is the corner of that wall. North on the site = the window wall. x < 0 is the living room.
     id: 'stone-pillar', name: 'Kitchen in Kiryat Sefer, Modiin Illit', originalName: 'The original space', pad: 72,
-    photo: { src: 'img/kitchen-stone-pillar-finished.jpg', w: 1376, h: 768, alt: 'The finished kitchen: a dark stone peninsula with a sink, white bar stools, a stone-clad pillar and white cabinets under a charcoal-framed window.' },
+    people: { src: 'img/kitchen-stone-pillar-family.jpg', w: 1376, h: 768, alt: 'The same kitchen at lunchtime: a smiling woman with a baby on her hip sets a plate on the counter, and three red-haired children eat on the seats across from her.' },
+    photo: { src: 'img/kitchen-stone-pillar-finished.jpg', w: 1376, h: 768, fit: 'contain', alt: 'The finished kitchen: a dark stone peninsula with a sink, white bar stools, a stone-clad pillar and white cabinets under a charcoal-framed window.' },
     room: { w: 230, d: 440, h: 260 },
     walls: [{ side: 'n', from: -25, to: 242 }, 'e', { rect: [-25, 0, 25, 100] }, { rect: [-70, 75, 45, 25] }, { rect: [-330, 75, 260, 25], plan: false }, { rect: [130, 440, 112, 12] }, { rect: [0, 440, 130, 12], gap: [95, 260] }],
     wallsBefore: [{ rect: [-70, 75, 45, 25] }, { rect: [-25, 75, 25, 124] }, { rect: [-25, 174, 267, 25], win: [46, 169] }, { rect: [230, 199, 12, 253] }, { rect: [230, 0, 12, 174], gap: [100, 260] }, { rect: [-70, -12, 312, 12], gap: [100, 260] }, { rect: [0, 440, 230, 6], gap: [95, 260] }],
@@ -443,6 +444,7 @@ export const KITCHENS = [
       s3: 'The materials: dark stone with fine pale veins for the counters, travertine bricks for the pillar, flat white cabinet fronts, gray glass for the lift-up doors, dark wood-look floor tile, a charcoal window frame, and steel handles and taps.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the peninsula built around the pillar, with the long wall of cabinets on the right.',
       s4: 'The finished kitchen, seen from the peninsula sink.',
+      sP: 'Five years in, her old kitchen still wasn’t the one she had asked for—she had known exactly what she wanted, but her vision hadn’t been heard, leaving two sinks pressed side by side and almost nowhere to chop. Spending time there quietly made her sad, leaving her eager to get out as fast as she came in. Even though we relocated the kitchen entirely, the modular cabinets were in great shape, so we moved them over and added to them. Now the sinks sit far apart, drawers hold everything within reach, and she gladly lingers at lunch surrounded by her children, savoring the time together.',
     }),
   },
 ];
