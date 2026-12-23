@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=dad43fbe';
+import { KITCHENS } from './kitchens-data.js?v=6d6d5199';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -35,6 +35,7 @@ function rrectPts(x, y, w, d, r) {
   p.push(p[0]); return p;
 }
 function burnersOf(it) {
+  if (it.rows) return [.29, .71].flatMap(u => it.rows.map(v => [u, v])); // rows: spread apart, to leave room for a label
   if (it.burners === 2) return it.w >= it.d ? [[.27, .5], [.73, .5]] : [[.5, .27], [.5, .73]];
   return [[.28, .28], [.72, .28], [.28, .72], [.72, .72]];
 }
@@ -100,14 +101,17 @@ function designStrokes(it) {
     case 'stool': s.push({ pts: rrectPts(x, y, w, d, Math.min(w, d) * .3), fillC: APPL }); break;
     case 'chair': s.push({ pts: rrectPts(x, y, w, d, 5), fillC: APPL }); break;
     case 'pendant': s.push({ pts: circlePts(x, y, 12, 18), dash: true, thin: true }); break;
+    case 'seam': s.push({ pts: it.pts }); break; // a line between two cabinets under one counter, plan only
+    case 'label': s.push({ text: it.text, at: [x, y], size: 7, maxW: it.maxW, bg: it.bg && CAB }); break; // plan only
     default: s.push({ pts: rectPts(x, y, w, d) });
   }
   return s;
 }
 const lenOf = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
 function planOf(items, design) {
-  const order = ['terrace', 'block', 'base', 'counter', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant'];
-  const list = items.filter(it => it.plan !== false).slice().sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
+  const order = ['terrace', 'block', 'base', 'counter', 'seam', 'under', 'tall', 'ovens', 'fridge', 'freezer', 'range', 'pillar', 'waterfall', 'sink', 'sinkround', 'cook', 'dw', 'oven', 'upper', 'hood', 'table', 'chair', 'stool', 'pendant', 'label'];
+  const at = it => it.tuck ? order.indexOf('counter') - .5 : order.indexOf(it.t); // tuck: chairs pushed in under the counter
+  const list = items.filter(it => it.plan !== false).slice().sort((a, b) => at(a) - at(b));
   const strokes = list.flatMap(design ? designStrokes : strokesFor).map(s => ({ ...s, len: s.pts ? Math.max(1, lenOf(s.pts)) : 12 }));
   let acc = 0; for (const s of strokes) { s.start = acc; acc += s.len; } return { strokes, total: acc };
 }
@@ -190,6 +194,7 @@ class Plan {
         ctx.translate(s.at[0], s.at[1]); if (s.rot) ctx.rotate(-Math.PI / 2);
         // shrink a label that would run past its cabinet (small screens)
         if (s.maxW) { const tw = ctx.measureText(s.text).width; if (tw > s.maxW) { const k = s.maxW / tw; ctx.scale(k, k); } }
+        if (s.bg) { const c = ctx.fillStyle, tw = ctx.measureText(s.text).width; ctx.fillStyle = s.bg; ctx.fillRect(-tw / 2 - 2, -6, tw + 4, 12); ctx.fillStyle = c; }
         ctx.fillText(s.text, 0, 0); ctx.restore(); continue;
       }
       if (s.fillC) { ctx.save(); ctx.globalAlpha = f; ctx.fillStyle = s.fillC; ctx.beginPath(); s.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill(); ctx.restore(); }
