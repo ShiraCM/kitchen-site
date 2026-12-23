@@ -526,3 +526,20 @@ nav.links a[aria-current]{text-decoration:underline;text-underline-offset:7px;te
 .live-steps li strong{font-weight:400;font-size:clamp(32px,3.3vw,48px);line-height:1.1}
 .live-steps li span{font:400 clamp(17px,1.35vw,20px)/1.55 var(--body);max-width:30em;text-wrap:pretty}
 .live-end{font-size:clamp(30px,3.3vw,48px);line-height:1.14}
+
+/* Kitchen pages on computers: the kitchen on the left (two thirds) with its stages under it, the explanation on the right */
+@media (min-width:1000px){
+  body.kitchens{--max:1400px}
+  .kx.kxx{--w:calc((min(100vw,1400px) - 80px)*.66);max-width:none;grid-template-columns:66% 31%;grid-template-rows:auto 1fr auto;gap:18px 3%}
+  .kxx .k3d-stage{display:contents}
+  .kxx .k3d-view{grid-column:1;grid-row:1/3;align-self:start;aspect-ratio:auto;height:clamp(calc(var(--w)/1.7),calc(100svh - 200px),calc(var(--w)/1.25))}
+  .kxx .k3d-tag{grid-column:2;grid-row:1;gap:12px;padding-top:clamp(0px,calc((100svh - 640px)*.25),64px)}
+  .kxx .k3d-tag-step{font-size:clamp(34px,3.2vw,46px);line-height:1.1}
+  .kxx .k3d-tag-step b{display:block;margin:0 0 10px}
+  .kxx .kx-descs{grid-column:2;grid-row:2}
+  .kxx .kx-descs p{margin:0;font-size:17px;text-wrap:pretty}
+  .kxx .kx-bar{display:contents}
+  .kxx .kx-steps{grid-column:1;grid-row:3}
+  .kxx .kx-nav{grid-column:2;grid-row:3;align-self:start}
+  .kxx .kx-fill{object-fit:cover}
+}

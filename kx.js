@@ -834,7 +834,7 @@ class Viewer {
     this.model = this.gl ? new Model(k, this.renderer) : null;
     this.photo.src = k.photo.src; this.photo.alt = k.photo.alt;
     this.photo.style.objectPosition = k.photo.pos || '50% 50%';
-    this.photo.classList.toggle('kx-whole', k.photo.fit === 'contain');
+    this.photo.classList.toggle('kx-whole', k.photo.fit === 'contain'); this.fill();
     this.tagName.textContent = k.name;
     // stages: five, or six when there is a rendering
     this.stops = (k.render ? R_STOPS : STOPS).slice(); this.names = (k.render ? R_NAMES : NAMES).slice();
@@ -899,7 +899,15 @@ class Viewer {
     this.planCanvas.width = Math.round(r.width * dpr); this.planCanvas.height = Math.round(r.height * dpr);
     this.vw = r.width; this.vh = r.height; this.dpr = dpr;
     if (this.renderer) { this.renderer.setSize(r.width, r.height, false); this.camera.aspect = r.width / r.height; this.camera.updateProjectionMatrix(); }
-    this.layoutBoard(); this.frame(this.time);
+    this.fill(); this.layoutBoard(); this.frame(this.time);
+  }
+  // side-by-side layout: a picture fills the frame when that trims at most 31% of it, otherwise it is shown whole
+  fill() {
+    const k = this.k; if (!k || !this.vw) return;
+    for (const [img, p] of [[this.photo, k.photo], [this.render, k.render], [this.people, k.people]]) {
+      const q = p ? (p.w / p.h) / (this.vw / this.vh) : 0;
+      img.classList.toggle('kx-fill', Math.min(q, 1 / q) >= .69);
+    }
   }
   // plan-to-screen fit shared by the drawing and the 3D top view
   fit() {
