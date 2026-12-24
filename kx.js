@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=9f12e01b';
+import { KITCHENS } from './kitchens-data.js?v=c339d8af';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -109,7 +109,7 @@ function designStrokes(it) {
     case 'chair': s.push({ pts: rrectPts(x, y, w, d, 5), fillC: APPL }); break;
     case 'pendant': s.push({ pts: circlePts(x, y, 12, 18), dash: true, thin: true }); break;
     case 'seam': s.push({ pts: it.pts, dash: it.dash, thin: it.dash }); break; // a line between two cabinets under one counter, plan only
-    case 'label': s.push({ text: it.text, at: [x, y], size: 7, maxW: it.maxW, bg: it.bg && CAB }); break; // plan only
+    case 'label': s.push({ text: it.text, at: [x, y], size: it.big || 7, maxW: it.maxW, bg: it.bg && CAB }); break; // plan only
     case 'toilet': case 'door': s.push(...strokesFor(it).map(q => it.t === 'toilet' ? { ...q, fillC: APPL } : q)); break; // a room beside the kitchen, plan only
     default: s.push({ pts: rectPts(x, y, w, d) });
   }
@@ -153,13 +153,15 @@ class Plan {
       }
       if (!wins.length) { ctx.fillRect(r.x, r.y, r.w, r.d); continue; }
       const horiz = side === 'n' || side === 's';
-      let cuts = wins.map(n => [n.from, n.to, n.door]).sort((a, b) => a[0] - b[0]);
+      let cuts = wins.map(n => [n.from, n.to, n.door, n.open]).sort((a, b) => a[0] - b[0]);
       let pos = horiz ? r.x : r.y; const end = horiz ? r.x + r.w : r.y + r.d;
       for (const [a, b] of cuts) { if (horiz) ctx.fillRect(pos, r.y, a - pos, r.d); else ctx.fillRect(r.x, pos, r.w, a - pos); pos = b; }
       if (horiz) ctx.fillRect(pos, r.y, end - pos, r.d); else ctx.fillRect(r.x, pos, r.w, end - pos);
       ctx.strokeStyle = INK; ctx.lineWidth = px * .9;
-      for (const [a, b, door] of cuts) {
+      for (const [a, b, door, open] of cuts) {
         ctx.beginPath();
+        // an opening above the counter, without a window: outline only
+        if (open) { ctx.save(); ctx.fillStyle = CAB; if (horiz) ctx.rect(a, r.y, b - a, r.d); else ctx.rect(r.x, a, r.w, b - a); ctx.fill(); ctx.stroke(); ctx.restore(); continue; }
         if (door) {
           // door leaf and swing, opening into the room
           const L = b - a;

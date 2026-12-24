@@ -240,6 +240,9 @@ export const KITCHENS = [
       { t: 'upper', x: 0, y: 272, w: 90, d: 60, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
       { t: 'slab', plan: false, pts: [[0, 0], [345, 0], [345, 104], [283, 104], [283, 62], [57, 62], [57, 158], ...BAR_RS, [0, 30]] },
       { t: 'slab', plan: false, pts: [[283, 200], [345, 200], [345, 332], [130, 332], [130, 270], [283, 270]] },
+      // the way the groceries come in: from the entrance, through the opening, onto the counter (owner, Dec 24; plan only)
+      { t: 'seam', pts: [[274, 366], [159.5, 366], [159.5, 306]], dash: true }, { t: 'seam', pts: [[153.5, 314], [159.5, 305], [165.5, 314]] },
+      { t: 'label', text: 'ENTRANCE', big: 8.5, x: 320, y: 366 }, { t: 'label', text: 'PASS-THROUGH', big: 8.5, x: 92, y: 366 }, { t: 'label', text: 'FOR GROCERIES', big: 8.5, x: 92, y: 381 },
       // wall cabinets: one straight run on the sink wall, wall to wall; none over the bar (owner, Dec 23: removed, they did not like the look)
       { t: 'under', x: 0, y: 0, w: 345, d: 30 }, // drawn as one dashed line on the plan
       { t: 'upper', x: 0, y: 0, w: 345, d: 30, f: 's', mat: 'glass', z0: 140, z1: 190, n: 3, plan: false },
@@ -265,11 +268,11 @@ export const KITCHENS = [
     dots: [['#262827', 'Black granite'], ['#ece4d6', 'Cream'], ['#838887', 'Gray glass'], ['#f4f4f3', 'White tile'], ['#a29c94', 'Steel']],
     text: D5({
       s0: 'The original kitchen, drawn from the building plan: one counter with two sinks along the back wall, the stove standing alone under the window, the fridge in the corner, and a wide opening to the entrance.',
-      s1: 'We ran the counter around the room. Both sinks stay on the back wall, each with its own counter space. The wall beside them is open above the counter, with a bar and two seats on the far side. Under the counter there, a cart on wheels pulls out for baking challah and tucks back in. The range stands under the window with a second oven beside it, and part of the opening to the entrance is closed for the fridge and a tall cabinet. The wall cabinets reach the ceiling, with gray glass lift-up doors in the lower row.',
+      s1: 'We wrapped the counter around the room so every zone has breathing room. Both sinks sit along the back wall with generous prep space on either side. The adjoining wall stays open above the counter and finishes with a two-seat stone bar on the far side, keeping seating out of the way so prep stays clear of traffic. Beneath it, a rolling cart pulls out for challah prep and tucks neatly away. By the window, the range sits beside a second oven, and the entrance wall is partially closed off to anchor the fridge and a tall pantry cabinet—leaving a pass-through counter so groceries move straight in from the doorway. Ceiling-height wall cabinets maximize storage, accented with gray glass lift-up doors on the lower tier.',
       s3: 'The materials: black speckled granite, cream cabinet fronts, gray glass for the lift-up doors, white tile with a textured silver band, and steel handles and taps.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the open floor, with the bar and the cart under it on the left and the range on the right.',
       s4: 'The finished kitchen, with both sinks on one run and the gray glass doors above them.',
-      sP: 'She is almost always right in the middle of things—cooking, baking, and fielding children who run in and out all day across the open floor. The bar keeps the players close without putting them underfoot, and a wheeled cart hides underneath until challah calls for it. It is a small kitchen, and it works hard for them.',
+      sP: 'She is almost always right in the middle of things—cooking, baking, and fielding children who run in and out all day across the open floor. Everything has a place, the kids stay close, and there is always room for the next batch of challah. It is a small kitchen, and it works hard for them.',
     }),
   },
   {
