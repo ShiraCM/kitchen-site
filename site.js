@@ -176,5 +176,7 @@
   function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
+  addEventListener('pageshow', draw);
+  document.addEventListener('visibilitychange', draw);
   draw();
 })();

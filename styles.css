@@ -458,11 +458,12 @@ nav.links a[aria-current]{text-decoration:underline;text-underline-offset:7px;te
 .live:not(.k3d-live) .k3d-photo{opacity:0}
 .live:not(.k3d-live):is([data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .k3d-photo{opacity:1}
 .live:not(.k3d-live):is([data-step="8"],[data-step="9"],[data-step="10"],[data-step="11"]) .live-base{opacity:0}
-.live-marks .m{opacity:0;transition:opacity .4s}
+.live-marks .m{opacity:0} /* fades in, leaves at once: a slow fade-out could be left standing on the 3D */
+.live.k3d-moved .live-marks{display:none}
 .live-marks :is(rect,circle){fill:rgba(154,72,44,.28);stroke:#9a482c;stroke-width:3}
 .live-marks path{fill:none;stroke:#9a482c;stroke-width:2}
 .live-marks text{font:500 25px var(--body);fill:#8a3e25;paint-order:stroke;stroke:var(--stone);stroke-width:9px}
-.live[data-step="1"] .m1,.live[data-step="2"] .m2,.live[data-step="3"] .m3,.live[data-step="4"] .m4,.live[data-step="5"] .m5{opacity:1}
+.live[data-step="1"] .m1,.live[data-step="2"] .m2,.live[data-step="3"] .m3,.live[data-step="4"] .m4,.live[data-step="5"] .m5{opacity:1;transition:opacity .4s}
 .live-steps{padding:26vh 0 34vh}
 .live-steps ul{list-style:none;margin:0;padding:0}
 .live-step{margin:0;min-height:42vh;display:flex;align-items:center;font:400 clamp(27px,2.7vw,40px)/1.22 var(--display);color:#6f6858;transition:color .4s;text-wrap:balance}
