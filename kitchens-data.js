@@ -96,7 +96,7 @@ export const KITCHENS = [
       { label: 'Pendant', src: 'img/pendant-showroom.jpg', iw: 960, ih: 1280, x: 320, y: 600, w: 160, h: 320 },
       { label: 'Steel hood', src: 'img/kitchen-waterfall-front.jpg', iw: 960, ih: 1280, x: 310, y: 110, w: 250, h: 280 },
     ],
-    people: { src: 'img/kitchen-grandparents.jpg', w: 1102, h: 896, alt: 'The same kitchen with people in it: a grandfather at the granite bar with an open Gemara, looking up at a grandmother who laughs as she carries a pot to the cooktop.' },
+    people: { src: 'img/kitchen-grandparents.jpg', w: 1102, h: 896, alt: 'The finished kitchen with people in it: a grandfather at the granite bar with an open Gemara, looking up at a grandmother who laughs as she carries a pot to the cooktop.' },
     render: { src: 'img/kitchen-waterfall-render.jpg', w: 1121, h: 944, alt: 'A photo-realistic rendering of the kitchen: the granite bar wrapping down at the end of the peninsula, the domino and sink in the white counter, the steel hood, oak wall cabinets with an open shelf, the dishwasher, the oven and two black pendants with wood tops.' },
     dots: [['#6f6e5e', 'Granite'], ['#f5f5f3', 'White'], ['#d9bc9c', 'Oak'], ['#b8babb', 'Steel'], ['#b2afa9', 'Gray tile']],
     text: D5({
@@ -177,7 +177,7 @@ export const KITCHENS = [
       w: 737, h: 524,
       text: 'The same wall of this kitchen, before and after. The freezer and stove stood on their own beneath the windows. Now one continuous counter runs all the way around, with the cooktop built in. Drag the handle to compare.',
     },
-    people: { src: 'img/kitchen-peninsula-story-teabags.jpg', w: 1173, h: 832, alt: 'The same kitchen on a Thursday night: a woman seen from behind, cooking at the back counter, with pots on the cooktop and the stone bar full of challahs, salads, a kugel, a cake and two cups of tea.' },
+    people: { src: 'img/kitchen-peninsula-story-teabags.jpg', w: 1173, h: 832, alt: 'The finished kitchen on a Thursday night: a woman seen from behind, cooking at the back counter, with pots on the cooktop and the stone bar full of challahs, salads, a kugel, a cake and two cups of tea.' },
     render: { src: 'img/kitchen-peninsula-render.jpg', w: 1152, h: 864, alt: 'A photo-realistic rendering of the design from the entrance: a steel fridge and two wall ovens on the left, cream raised-panel cabinets, a gas cooktop between two windows, and a gray stone counter that runs on as a bar with two leather chairs.' },
     boardImage: { src: 'img/kitchen-peninsula-board.jpg', w: 1200, h: 900, alt: 'The materials laid out together: a slab of gray stone with dark veins, a cream raised-panel door, marble backsplash tile, beige stone-look floor tile, stitched gray leather, a steel handle and a steel tap.' },
     dots: [['#7f848a', 'Gray stone'], ['#f1ebdc', 'Cream'], ['#e4e3e1', 'Marble tile'], ['#b9a998', 'Stone-look floor'], ['#7d7a75', 'Gray leather']],
@@ -287,7 +287,7 @@ export const KITCHENS = [
     // the window and back walls, the sinks and the cooktop are read from the finished photos (an earlier plan had the cooktop on the island).
     // Dishwasher, island shelves, stools and back-wall doors measured from the owner's photo with the stools (Dec 23).
     id: 'blue-island', name: 'Kitchen in Kiryat Sefer, Modiin Illit', originalName: 'The original space', pad: 120, marginY: 128, beforeD: 420, sideDimLater: true, dimLeft: true, columns: [[185, 0, 20, 21], [185, 210, 20, 41]],
-    people: { src: 'img/kitchen-blue-island-family.jpg', w: 1171, h: 864, alt: 'The same kitchen with five people cooking and baking at once: one stirs a pot at the cooktop, one works at the back counter, a woman in a headscarf rolls out dough on the island, one decorates cookies on a stool, and one takes a tray of cookies out of the oven.' },
+    people: { src: 'img/kitchen-blue-island-family.jpg', w: 1171, h: 864, alt: 'The finished kitchen with five people cooking and baking at once: one stirs a pot at the cooktop, one works at the back counter, a woman in a headscarf rolls out dough on the island, one decorates cookies on a stool, and one takes a tray of cookies out of the oven.' },
     photo: { src: 'img/kitchen-blue-island-finished.jpg', w: 1171, h: 864, fit: 'contain', alt: 'The finished kitchen: a gray-blue and oak island with a sink, open shelves with baskets and two wooden stools, built around a pillar clad in small gray stones, with white framed cabinets, a cooktop by the window, and a steel fridge between two black ovens.' },
     room: { w: 428, d: 290, h: 240 },
     walls: ['n', { side: 'w', from: -12, to: 290 }, { side: 'e', from: -12, to: 291 },
@@ -382,7 +382,7 @@ export const KITCHENS = [
     // There was no kitchen here before: it was the dining area, with a strip of roof terrace behind its outer wall. The
     // pillar is the corner of that wall. North on the site = the window wall. x < 0 is the living room.
     id: 'stone-pillar', name: 'Kitchen in Kiryat Sefer, Modiin Illit', originalName: 'The original space', pad: 72,
-    people: { src: 'img/kitchen-stone-pillar-family.jpg', w: 1376, h: 768, alt: 'The same kitchen at lunchtime: a smiling woman with a baby on her hip sets a plate on the counter, and three red-haired children eat on the seats across from her.' },
+    people: { src: 'img/kitchen-stone-pillar-family.jpg', w: 1376, h: 768, alt: 'The finished kitchen at lunchtime: a smiling woman with a baby on her hip sets a plate on the counter, and three red-haired children eat on the seats across from her.' },
     photo: { src: 'img/kitchen-stone-pillar-finished.jpg', w: 1376, h: 768, fit: 'contain', alt: 'The finished kitchen: a dark stone peninsula with a sink, white bar stools, a stone-clad pillar and white cabinets under a charcoal-framed window.' },
     room: { w: 230, d: 440, h: 260 },
     walls: [{ side: 'n', from: -25, to: 242 }, 'e', { rect: [-25, 0, 25, 100] }, { rect: [-70, 75, 45, 25] }, { rect: [-330, 75, 260, 25], plan: false }, { rect: [130, 440, 112, 12] }, { rect: [0, 440, 130, 12], gap: [95, 260] }],

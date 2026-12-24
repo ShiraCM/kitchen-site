@@ -151,14 +151,13 @@
 (function () {
   var live = document.querySelector('.live'), lede = document.querySelector('.home .intro .lede');
   if (!live || !lede) return;
-  var steps = [].slice.call(live.querySelectorAll('.live-step')), pic = live.querySelector('.live-pic'), mat = live.querySelector('.kx-mat'), words = [], queued = false;
+  var steps = [].slice.call(live.querySelectorAll('.live-step')), pic = live.querySelector('.live-pic'), mat = live.querySelector('.kx-mat'), words = [];
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     words = lede.textContent.trim().split(/[^\S\u00a0]+/).map(function (w) { var s = document.createElement('span'); s.textContent = w; return s; });
     lede.textContent = '';
     words.forEach(function (s, i) { if (i) lede.append(' '); lede.append(s); });
   }
   function draw() {
-    queued = false;
     var h = innerHeight, r = lede.getBoundingClientRect();
     // starts when the paragraph is a little way up the screen, done when its middle reaches the middle
     var lit = words.length * (h * .88 - r.top) / (h * .38 + r.height / 2);
@@ -173,9 +172,10 @@
     if (mat) mat.classList.toggle('on', best === 9);
     steps.forEach(function (s, i) { s.classList.toggle('now', i === best); });
   }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
+  // Straight from the scroll event, with no waiting for an animation frame: a frame that never came left the marks stuck on the first problem.
+  addEventListener('scroll', draw, { passive: true });
+  addEventListener('resize', draw);
+  live.addEventListener('k3d:move', draw); // and whenever the 3D follows the page (kitchen3d.js)
   addEventListener('pageshow', draw);
   document.addEventListener('visibilitychange', draw);
   draw();

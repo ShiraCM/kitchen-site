@@ -748,6 +748,7 @@ function fromStory() {
     if (d[k] > 0) { t = lerp(STEP_T[k - 1], STEP_T[k], clamp01(-d[k - 1] / (d[k] - d[k - 1]))); break; }
   }
   time = t;
+  box.dispatchEvent(new Event('k3d:move'));   // the marks and the materials board follow too (site.js)
   box.classList.toggle('k3d-moved', t > .7);   // off the first plan: its problem marks must be gone (styles.css)
   steps.forEach((el, k) => el.classList.toggle('on', k === 0 || Math.abs(d[k]) < Math.max(160, innerHeight * .4)));
   frame(time);
