@@ -65,7 +65,7 @@ export const KITCHENS = [
       { t: 'panel', x: 216, y: 321, w: 75, d: 2, h: 258, mat: 'white' },
       { t: 'fridge', x: 212, y: 323, w: 79, d: 91, f: 'w', h: 200, cap: false },
       { t: 'panel', x: 216, y: 414, w: 75, d: 2, h: 258, mat: 'white' },
-      { t: 'upper', x: 231, y: 323, w: 60, d: 91, f: 'w', z0: 202, z1: 258, plan: false },
+      { t: 'upper', x: 231, y: 323, w: 60, d: 91, f: 'w', z0: 202, z1: 258 },
       { t: 'upper', x: 255, y: 0, w: 36, d: 261, f: 'w', mat: 'wood', z0: 145, z1: 198 },
       { t: 'upper', x: 255, y: 20, w: 36, d: 100, f: 'w', mat: 'open', z0: 198, z1: 218, plan: false },
       { t: 'upper', x: 255, y: 0, w: 36, d: 20, f: 'w', mat: 'wood', z0: 198, z1: 218, plan: false },
@@ -135,7 +135,7 @@ export const KITCHENS = [
     after: [
       // meat wall: fridge 95, two ovens with a microwave above 60, dishwasher 60, sink cabinet 80, corner
       { t: 'fridge', x: 2, y: 0, w: 91, d: 70, f: 's', french: true, h: 180, cap: false },
-      { t: 'upper', x: 0, y: 0, w: 95, d: 60, f: 's', z0: 183, z1: 266, n: 2, plan: false },
+      { t: 'upper', x: 0, y: 0, w: 95, d: 60, f: 's', z0: 183, z1: 266, n: 2 },
       { t: 'ovens', x: 95, y: 0, w: 60, d: 60, f: 's', count: 2, zOvens: 12, split: 182, h: 266, label: '2 OVENS + MW' },
       { t: 'base', x: 155, y: 0, w: 60, d: 60, f: 's', noTop: true, n: 1, style: 'door', plan: false },
       { t: 'base', x: 215, y: 0, w: 84, d: 60, f: 's', noTop: true, n: 2, style: 'door', plan: false },
@@ -158,9 +158,9 @@ export const KITCHENS = [
       { t: 'label', text: 'BAR', x: 92, y: 239 },
       { t: 'under', x: 90, y: 250, w: 230, d: 35 }, // the wall cabinets on this side, as one line
       { t: 'slab', plan: false, pts: [[155, 0], [359, 0], [359, 285], ...BAR.slice(3), [297, 221], [297, 62], [155, 62]] },
-      { t: 'chair', x: 52, y: 181, w: 42, d: 42, back: 'n', h: 64 },
-      { t: 'chair', x: 98, y: 181, w: 42, d: 42, back: 'n', h: 64 },
-      { t: 'chair', x: 11, y: 233, w: 42, d: 42, back: 'w', h: 64 },
+      // two seats, one on the long side and one at the end, tucked under the counter (owner, Dec 24)
+      { t: 'chair', x: 84, y: 195, w: 42, d: 42, back: 'n', h: 64, tuck: true },
+      { t: 'chair', x: 22, y: 232, w: 42, d: 42, back: 'w', h: 64, tuck: true },
       { t: 'seam', dash: true, pts: [[155, 35], [326, 35], [326, 86], [359, 86]] }, // wall cabinets round the corner, one line on the plan
       // wall cabinets: 140–216 cm with lift-up doors above to the ceiling on the meat side
       { t: 'upper', x: 155, y: 0, w: 174, d: 35, f: 's', z0: 140, z1: 216, light: true, n: 4, plan: false },
@@ -229,21 +229,21 @@ export const KITCHENS = [
       { t: 'counter', x: -34, y: 0, w: 379, d: 158, only2d: true, pts: [[0, 0], [345, 0], [345, 104], [283, 104], [283, 62], [57, 62], [57, 158], ...BAR_RS, [0, 30], [0, 0]] },
       { t: 'counter', x: 130, y: 200, w: 215, d: 132, only2d: true, pts: [[283, 200], [345, 200], [345, 332], [130, 332], [130, 270], [283, 270], [283, 200]] },
       { t: 'seam', dash: true, pts: [[345, 272], [285, 272], [285, 302], [188, 302], [188, 332]] }, // wall cabinets on the entrance wall
-      { t: 'stool', x: -60, y: 50, w: 32, d: 32, h: 62 },
-      { t: 'stool', x: -60, y: 104, w: 32, d: 32, h: 62 },
+      { t: 'stool', x: -48, y: 50, w: 32, d: 32, h: 62, tuck: true },
+      { t: 'stool', x: -48, y: 104, w: 32, d: 32, h: 62, tuck: true },
       // window wall: drawers 37, the range (100 opening), built-in oven 60, corner
       { t: 'base', x: 285, y: 60, w: 60, d: 42, f: 'w', noTop: true, n: 1, style: 'drawers', plan: false },
       { t: 'range', x: 277, y: 107, w: 66, d: 90, f: 'w', color: '#571a20' },
       { t: 'base', x: 285, y: 202, w: 60, d: 70, f: 'w', noTop: true, noFronts: true, plan: false },
       { t: 'oven', x: 285, y: 207, w: 60, d: 60, f: 'w' },
-      // entrance wall: corner, door 45, cabinet 76, pull-out bin 35, tall unit with the microwave, fridge 90
+      // entrance wall: corner, door 45, cabinet 76, pull-out bin 35, tall pantry facing the room, with a microwave in its side opening over the counter (owner, Dec 24), fridge 90
       { t: 'base', x: 285, y: 272, w: 60, d: 60, f: 'n', noTop: true, noFronts: true, plan: false },
       { t: 'base', x: 240, y: 272, w: 45, d: 60, f: 'n', noTop: true, n: 1, style: 'door', plan: false },
       { t: 'base', x: 164, y: 272, w: 76, d: 60, f: 'n', noTop: true, n: 2, style: 'door', plan: false },
       { t: 'base', x: 130, y: 272, w: 34, d: 60, f: 'n', noTop: true, n: 1, style: 'door', plan: false },
-      { t: 'tall', x: 90, y: 272, w: 40, d: 60, f: 'n', h: 260, label: 'MW' },
+      { t: 'tall', x: 90, y: 272, w: 40, d: 60, f: 'n', h: 260, label: 'PANTRY + MW', mwSide: true },
       { t: 'fridge', x: 2, y: 262, w: 86, d: 68, f: 'n', h: 185, cap: false },
-      { t: 'upper', x: 0, y: 272, w: 90, d: 60, f: 'n', z0: 190, z1: 260, n: 2, plan: false },
+      { t: 'upper', x: 0, y: 272, w: 90, d: 60, f: 'n', z0: 190, z1: 260, n: 2 },
       { t: 'slab', plan: false, pts: [[0, 0], [345, 0], [345, 104], [283, 104], [283, 62], [57, 62], [57, 158], ...BAR_RS, [0, 30]] },
       { t: 'slab', plan: false, pts: [[283, 200], [345, 200], [345, 332], [130, 332], [130, 270], [283, 270]] },
       // the way the groceries come in: from the entrance, through the opening, onto the counter (owner, Dec 24; plan only)
@@ -274,7 +274,7 @@ export const KITCHENS = [
     dots: [['#262827', 'Black granite'], ['#ece4d6', 'Cream'], ['#838887', 'Gray glass'], ['#f4f4f3', 'White tile'], ['#a29c94', 'Steel']],
     text: D5({
       s0: 'The original kitchen, drawn from the building plan: one counter with two sinks along the left wall as you walk in, the stove standing alone under the window, the fridge in the corner, and a wide opening to the entrance.',
-      s1: 'The challenge was fitting three sinks into a small kitchen. The meat and dairy sinks are across the room from each other, and the parve sink is on the left wall, right near the bar. We wrapped the counter around the room, so each sink has its own prep space. The wall beside the parve sink stays open above the counter and finishes with a two-seat stone bar on the far side, keeping seating out of the way so prep stays clear of traffic. Beneath it, a rolling cart pulls out for challah prep and tucks neatly away. By the window, the range sits beside a second oven, and the entrance wall is partially closed off to anchor the fridge and a tall pantry cabinet—leaving a pass-through counter so groceries move straight in from the doorway. Ceiling-height wall cabinets maximize storage, accented with gray glass lift-up doors on the lower tier.',
+      s1: 'The challenge was fitting three sinks into a small kitchen. The meat and dairy sinks are across the room from each other, and the parve sink is on the left wall, right near the bar. We wrapped the counter around the room, so each sink has its own prep space. The wall beside the parve sink stays open above the counter and finishes with a two-seat stone bar on the far side, keeping seating out of the way so prep stays clear of traffic. Beneath it, a rolling cart pulls out for challah prep and tucks neatly away. By the window, the range sits beside a second oven, and the entrance wall is partially closed off to anchor the fridge and a tall pantry cabinet, with a microwave that opens toward the counter—leaving a pass-through counter so groceries move straight in from the doorway. Ceiling-height wall cabinets maximize storage, accented with gray glass lift-up doors on the lower tier.',
       s3: 'The materials: black speckled granite, cream cabinet fronts, gray glass for the lift-up doors, white tile with a textured silver band, and steel handles and taps.',
       sR: 'A photo-realistic rendering, made from the 3D model with the chosen materials, showing the open floor, with the bar and the cart under it on the left and the range on the right.',
       s4: 'The finished kitchen: the left wall, with two of the three sinks and the gray glass doors above them.',
@@ -343,7 +343,7 @@ export const KITCHENS = [
       { t: 'upper', x: 368, y: 0, w: 60, d: 60, f: 'w', n: 1, z0: 182, z1: 230, plan: false },
       { t: 'ovens', x: 368, y: 64, w: 60, d: 61, f: 'w', count: 1, zOvens: 76, split: 184, h: 230, label: 'OVEN', built: true },
       { t: 'fridge', x: 356, y: 126, w: 70, d: 92, f: 'w', h: 182, cap: false, doors4: true, plan: false }, { t: 'fridge', x: 356, y: 125, w: 72, d: 94, only2d: true },
-      { t: 'upper', x: 368, y: 125, w: 60, d: 94, f: 'w', n: 1, z0: 186, z1: 230, plan: false },
+      { t: 'upper', x: 368, y: 125, w: 60, d: 94, f: 'w', n: 1, z0: 186, z1: 230 },
       { t: 'ovens', x: 368, y: 219, w: 60, d: 60, f: 'w', count: 1, zOvens: 76, split: 184, h: 230, label: 'OVEN', built: true },
       { t: 'panel', x: 366, y: 279, w: 62, d: 11, h: 230, mat: 'white', plan: false }, { t: 'tall', x: 368, y: 279, w: 60, d: 11, only2d: true },
       { t: 'hood', x: 366, y: 0, w: 62, d: 290, z0: 230, z1: 240, plan: false },

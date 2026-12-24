@@ -6,7 +6,7 @@
    A kitchen with a `render` gets a sixth stage before the photo: the photorealistic rendering fades in.
    Plan units are centimetres: x runs east, y runs south, z is height. */
 import * as THREE from './vendor/three.module.min.js';
-import { KITCHENS } from './kitchens-data.js?v=ef43da04';
+import { KITCHENS } from './kitchens-data.js?v=814a1bf6';
 
 const S = 0.01;                 // cm -> metres
 const WALL_T = 12;              // wall thickness drawn outside the room, cm
@@ -83,7 +83,7 @@ function strokesFor(it) {
 }
 // "Our design" is drawn like the Neve Amim cabinet maker's plan (img/kitchen-plan-clean.svg): thin ink lines,
 // warm fills for cabinets, white appliances, small gray labels, a faint floor grid, sizes in cm.
-const CAB = '#f3efe7', TALL = '#e9e4da', APPL = '#ffffff', STONE = '#ddd5c6', LABEL = '#6b6660';
+const CAB = '#f3efe7', TALL = '#e2dacb', APPL = '#ffffff', STONE = '#ddd5c6', LABEL = '#6b6660';
 function designStrokes(it) {
   const { x, y, w, d } = it, s = [];
   const label = (t, size = 7, at) => { const rot = d > w * 1.4; s.push({ text: t, at: at || [x + w / 2, y + d / 2], size, rot, maxW: (rot ? d : w) - 6 }); };
@@ -93,9 +93,9 @@ function designStrokes(it) {
     case 'upper': case 'hood': s.push({ pts: rectPts(x, y, w, d), dash: true, thin: true }); break;
     case 'under': s.push({ pts: rectPts(x, y, w, d), dash: true, thin: true }); break; // a cabinet under an overhang, drawn only
     case 'tall': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }); if (it.label) label(it.label); break;
-    // built: the appliance sits inside the full-height cabinets, so it is drawn as one of them
-    case 'ovens': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }); if (!it.built) s.push({ pts: rectPts(x + 5, y + 5, w - 10, d - 10), fillC: APPL, thin: true }); label(it.label || 'OVENS'); break;
-    case 'fridge': s.push({ pts: rectPts(x, y, w, d), fillC: it.built ? TALL : APPL }); label('FRIDGE', 7, it.at); break;
+    // ovens and fridges stand among the full-height cabinets, so they are drawn as part of them (owner, Dec 24)
+    case 'ovens': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }); label(it.label || 'OVENS'); break;
+    case 'fridge': s.push({ pts: rectPts(x, y, w, d), fillC: TALL }); label('FRIDGE', 7, it.at); break;
     case 'range': s.push({ pts: rectPts(x, y, w, d), fillC: APPL }); for (const [a, b] of [[.3, .22], [.7, .22], [.3, .78], [.7, .78], ...(it.d > 80 ? [[.5, .5]] : [])]) s.push({ pts: circlePts(x + w * a, y + d * b, Math.min(w, d) * .13), thin: true }); break;
     case 'dw': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('DW', 7, it.at); break;
     case 'oven': s.push({ pts: rectPts(x + 2, y + 2, w - 4, d - 4), dash: true, thin: true }); label('OVEN'); break;
@@ -651,7 +651,13 @@ class Model {
     for (const it of k.after) {
       if (it.only2d) continue;
       if (it.t === 'base') this.base(it);
-      else if (it.t === 'tall') this.tall(it, 'tall');
+      else if (it.t === 'tall') {
+        this.tall(it, 'tall');
+        if (it.mwSide) { // a microwave set into the side of the cabinet, opening over the counter beside it
+          const e = it.x + it.w, y0 = it.y + 6, y1 = it.y + it.d - 4;
+          this.box(e, y0, 126, e + 1, y1, 160, m.steel); this.box(e + 1, y0 + 2, 129, e + 1.8, y1 - 13, 157, m.black); this.box(e + 1, y1 - 11, 129, e + 1.8, y1 - 2, 157, m.black);
+        }
+      }
       else if (it.t === 'ovens') this.tall(it, 'ovens');
       else if (it.t === 'fridge') this.tall(it, 'fridge');
       else if (it.t === 'upper') this.upper(it);

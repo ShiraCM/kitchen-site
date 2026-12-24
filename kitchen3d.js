@@ -1,5 +1,5 @@
 /* Kitchen, plan to model to rendering.
-   The cabinet maker's plan (img/kitchen-plan-four-chairs.svg) lies flat on the floor,
+   The cabinet maker's plan (img/kitchen-plan-tall-beige.svg) lies flat on the floor,
    the walls and cabinets rise out of it, the camera comes down to eye level,
    and the scene dissolves into the photorealistic rendering.
    All geometry comes from the plan: 1.5 SVG px = 1 cm, interior corner at (128,130).
@@ -488,7 +488,7 @@ if (scrolled && !box.classList.contains('live')) {
   mat.floor.alphaMap = new THREE.CanvasTexture(a);
 }
   scene.add(floor);
-  const planMat = new THREE.MeshBasicMaterial({ map: await planTexture('img/kitchen-plan-four-chairs.svg', scrolled || stepper), transparent: true, toneMapped: false });
+  const planMat = new THREE.MeshBasicMaterial({ map: await planTexture('img/kitchen-plan-tall-beige.svg', scrolled || stepper), transparent: true, toneMapped: false });
   const plan = new THREE.Mesh(new THREE.PlaneGeometry(6, 860 / 150), planMat);
   plan.rotation.x = -Math.PI / 2; plan.position.set(X(450), .003, Z(430));
   scene.add(plan);
@@ -496,7 +496,7 @@ if (scrolled && !box.classList.contains('live')) {
   // The hand-drawn opening lives on its own canvas, laid exactly over the finished plan.
   const SK = 1.5;                                                    // canvas px per SVG px
   const [sketch, oldPlan] = await Promise.all([
-    buildSketch('img/kitchen-plan-four-chairs.svg', scrolled || stepper),
+    buildSketch('img/kitchen-plan-tall-beige.svg', scrolled || stepper),
     contractorLayer('img/kitchen-plan-before-four.svg', SK, scrolled || stepper)
   ]);
   const eraser = eraserPath();
