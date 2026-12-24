@@ -153,7 +153,7 @@
   if (!live || !lede) return;
   var steps = [].slice.call(live.querySelectorAll('.live-step')), pic = live.querySelector('.live-pic'), mat = live.querySelector('.kx-mat'), words = [], queued = false;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    words = lede.textContent.trim().split(/\s+/).map(function (w) { var s = document.createElement('span'); s.textContent = w; return s; });
+    words = lede.textContent.trim().split(/[^\S\u00a0]+/).map(function (w) { var s = document.createElement('span'); s.textContent = w; return s; });
     lede.textContent = '';
     words.forEach(function (s, i) { if (i) lede.append(' '); lede.append(s); });
   }
