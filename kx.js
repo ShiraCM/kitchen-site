@@ -841,7 +841,7 @@ class Viewer {
     }
     this.time = 0; this.target = null; this.cur = 0;
     this.prev?.addEventListener('click', () => this.go(this.cur - 1));
-    this.next?.addEventListener('click', () => this.go(this.cur + 1));
+    this.next?.addEventListener('click', () => this.go(this.k.people && this.cur === this.stops.length - 1 ? 0 : this.cur + 1));
     new ResizeObserver(() => this.size()).observe(this.view);
     addEventListener('resize', () => this.layoutBoard());
     this.loop = this.loop.bind(this);
@@ -850,6 +850,7 @@ class Viewer {
     clearTimeout(this.wait); this.k = k; this.plan = new Plan(k);
     if (this.model) this.model.dispose();
     this.model = this.gl ? new Model(k, this.renderer) : null;
+    this.photo.onload = this.render.onload = () => this.frame(this.time);
     this.photo.src = k.photo.src; this.photo.alt = k.photo.alt;
     this.photo.style.objectPosition = k.photo.pos || '50% 50%';
     // a wide people picture shares the rendering's view: where they are trimmed, keep the floor, not the top cabinets
@@ -860,23 +861,23 @@ class Viewer {
     this.stops = (k.render ? R_STOPS : STOPS).slice(); this.names = (k.render ? R_NAMES : NAMES).slice();
     this.photoT = this.stops.at(-1);
     if (k.originalName) this.names[0] = k.originalName;
-    // first stage: the finished kitchen with the people it was made for. It sits before 0 on the timeline and fades into the original plan.
-    // (Times after the photo still fade the people in over it: the video uses that.)
+    // last stage: the finished kitchen with the people it was made for. The page opens on it, and "See the process" goes to stage 1.
+    // (Times before 0 fade the people out into the original plan.)
     this.people.removeAttribute('src'); this.people.alt = '';
     if (k.people) {
-      this.stops.unshift(STORY_T); this.names.unshift(k.people.name || 'Their story');
+      this.stops.push(this.photoT + 1.4); this.names.push(k.people.name || 'Their story');
       this.people.fetchPriority = 'high'; this.people.onload = () => this.frame(this.time);
       this.people.src = k.people.src; this.people.alt = k.people.alt;
     }
     if (k.render) { this.render.src = k.render.src; this.render.alt = k.render.alt; } else this.render.removeAttribute('src');
-    this.sbtns = [...(k.people ? [k.people.name || 'Their story'] : []), ...(k.render ? R_SHORT : SHORT)].map((t, i) => {
+    this.sbtns = [...(k.render ? R_SHORT : SHORT), ...(k.people ? [k.people.name || 'Their story'] : [])].map((t, i) => {
       const b = document.createElement('button'); b.type = 'button';
       const n = document.createElement('span'); n.textContent = i + 1; b.append(n, ' ' + t);
       b.addEventListener('click', () => this.go(i)); return b;
     });
     this.stepsBox.replaceChildren(...this.sbtns);
     // descriptions
-    this.descs = (k.people ? [k.text.at(-1), ...k.text.slice(0, -1)] : k.text).map((t, i) => { const p = document.createElement('p'); p.textContent = t; p.hidden = i > 0; return p; });
+    this.descs = k.text.map((t, i) => { const p = document.createElement('p'); p.textContent = t; p.hidden = i > 0; return p; });
     this.descsBox.replaceChildren(...this.descs);
     // materials board, cut from the finished photos
     this.board.innerHTML = '';
@@ -896,7 +897,8 @@ class Viewer {
     k.dots.forEach(([c, l]) => { const s = document.createElement('span'); s.innerHTML = `<i style="background:${c}"></i>`; s.append(l); dots.append(s); });
     this.board.append(grid, dots);
     this.compare(k.compare);
-    this.size(); this.jump(this.stops[0]); this.mark(0);
+    const open = k.people ? this.stops.length - 1 : 0;
+    this.size(); this.jump(this.stops[open]); this.mark(open);
   }
   // before and after photos of the same view, one sliding over the other
   compare(c) {
@@ -982,11 +984,11 @@ class Viewer {
     const rOn = r >= 1 ? 0 : rIn;
     this.render.style.opacity = rOn; this.render.style.visibility = rOn > 0 ? 'visible' : 'hidden';
     this.photo.style.clipPath = r >= 1 ? 'none' : `circle(${ease(r) * 75}% at 50% 55%)`;
-    this.photo.style.visibility = r > 0 ? 'visible' : 'hidden';
+    this.photo.style.visibility = r > 0 && this.photo.complete ? 'visible' : 'hidden';
     // wide: the people picture has the rendering's view, so the photo gives way to the empty room first, then the family appears
     const pT = this.k.people ? clamp((T - this.photoT) / 1.4) : 0, wide = this.k.people && this.k.people.wide;
     const story = this.k.people && T < 0 ? ease(clamp(T / STORY_T)) : 0;
-    const pIn = story ? (this.people.complete ? story : 0) : wide ? ease(clamp((pT - .4) / .6)) : ease(pT);
+    const pIn = story ? (this.people.complete ? story : 0) : !this.people.complete ? 0 : wide ? ease(clamp((pT - .4) / .6)) : ease(pT);
     this.photo.style.opacity = wide ? 1 - ease(clamp(pT / .45)) : 1;
     if (wide && pT > 0) { this.render.style.opacity = 1; this.render.style.visibility = 'visible'; }
     this.people.style.opacity = pIn; this.people.style.visibility = pIn > 0 ? 'visible' : 'hidden';
@@ -994,18 +996,16 @@ class Viewer {
     if (story) this.planCanvas.style.opacity = 1 - story;
   }
   jump(T) { this.time = T; this.target = null; this.frame(T); }
-  // last stage: the finished photo stands alone for 5 seconds, then the family appears in it
+  // the finished photo stands alone for 5 seconds, then the family appears in it: on to "Their story"
   family() {
     clearTimeout(this.wait);
-    if (!this.k.people || this.time !== this.photoT) return;
-    this.wait = setTimeout(() => {
-      const end = this.photoT + 1.4;
-      if (reduce) this.jump(end); else { this.target = end; this.last = performance.now(); requestAnimationFrame(this.loop); }
-    }, 5000);
+    if (this.k.people && this.time === this.photoT) this.wait = setTimeout(() => this.go(this.stops.length - 1), 5000);
   }
   go(i) {
     const st = this.stops; clearTimeout(this.wait);
     i = Math.max(0, Math.min(st.length - 1, i));
+    // from the story to the start: the family fades into the original plan
+    if (!reduce && i === 0 && this.k.people && this.cur === st.length - 1) { this.time = STORY_T; this.target = 0; this.last = performance.now(); requestAnimationFrame(this.loop); this.mark(0); return; }
     if (reduce || i === 0 || i !== this.cur + 1) this.jump(st[i]);
     else { this.time = st[i - 1]; this.target = st[i]; this.last = performance.now(); requestAnimationFrame(this.loop); }
     this.mark(i); if (this.target == null) this.family();
@@ -1023,7 +1023,10 @@ class Viewer {
     this.sbtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'));
     this.descs.forEach((d, k) => { d.hidden = k !== i; });
     if (this.prev) this.prev.disabled = i === 0;
-    if (this.next) this.next.disabled = i === this.stops.length - 1;
+    if (this.next) {
+      const end = i === this.stops.length - 1;
+      this.next.disabled = end && !this.k.people; this.next.textContent = end && this.k.people ? 'See the process →' : 'Next stage →';
+    }
     const n = document.createElement('b'); n.textContent = `${i + 1}/${this.stops.length}`; this.tagStep.replaceChildren(n, ' ' + this.names[i]);
   }
 }
@@ -1045,8 +1048,8 @@ if (box) {
   choose(location.hash.slice(1));
   // testing: kitchens.html?t=7.5#peninsula shows that moment
   const qt = new URLSearchParams(location.search).get('t');
-  if (qt != null) { const T = +qt; viewer.mark(T > viewer.photoT ? 0 : Math.max(0, viewer.stops.filter(s => s <= T).length - 1)); viewer.jump(T); setTimeout(() => viewer.frame(T), 300); }
-  // from the stories page: kitchens.html?stage=story#peninsula opens on the story, the first stage
+  if (qt != null) { const T = +qt; viewer.mark(Math.max(0, viewer.stops.filter(s => s <= T).length - 1)); viewer.jump(T); setTimeout(() => viewer.frame(T), 300); }
+  // from the stories page: kitchens.html?stage=story#peninsula opens on the story, with the picture in view
   if (new URLSearchParams(location.search).get('stage') === 'story') {
     const top = () => scrollTo({ top: box.getBoundingClientRect().top + scrollY - (innerWidth > 860 ? 94 : 84), behavior: 'instant' });
     // keep the picture in place while the page settles, until the visitor does something
